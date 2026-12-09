@@ -1,6 +1,6 @@
 import {WEB_VISUALS} from './web-visual-data.js?v=75b0ec66910e';
 import {assetUrl} from './asset-versions.js?v=886e7109657b';
-import {foundationLesson} from './web-course.js?v=3807b4e737b2';
+import {foundationLesson} from './web-course.js?v=e2a181b84601';
 import {mountFloatingEditor} from './floating-editor.js?v=5b7434c51c8f';
 import {mountPageNavigation} from './page-navigation.js?v=067885ce2b97';
 import {guidePageHtml} from './web-course-guide.js?v=946d2e956ac4';
