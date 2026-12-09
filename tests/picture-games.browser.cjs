@@ -13,7 +13,7 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server?.close(resolve));});
 async function open(t,game='catch',viewport={width:1366,height:950}){
- const context=await browser.newContext({viewport,acceptDownloads:true}),page=await context.newPage();t.after(()=>context.close());const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const context=await browser.newContext({viewport,acceptDownloads:true,hasTouch:viewport.width<600,isMobile:viewport.width<600}),page=await context.newPage();t.after(()=>context.close());const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(`${base}/games.html?game=${game}`);const frame=page.frameLocator('#gameFrame');await frame.locator('#start:not([disabled])').waitFor();return {context,page,frame,errors};
 }
 // Run the exact downloaded bytes as well as the sandboxed course view.
@@ -98,6 +98,7 @@ test('320/375px and landscape: no horizontal overflow, full controls and bounded
  for(const viewport of [{width:320,height:740},{width:375,height:812},{width:812,height:375}]){
   await page.setViewportSize(viewport);await frame.locator('#start').waitFor();await page.locator('#gameFrame').evaluate(el=>el.scrollIntoView({block:'start'}));await page.waitForTimeout(500);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.ok(await frame.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await frame.locator('#start').tap();const before=await frame.locator('.player').evaluate(el=>parseFloat(el.style.left));await frame.locator('[data-direction=right]').tap();assert.ok(await frame.locator('.player').evaluate(el=>parseFloat(el.style.left))>before);await frame.locator('#pause').tap();
   const bottom=await frame.locator('[data-direction=left]').evaluate(el=>el.getBoundingClientRect().bottom);const height=await page.locator('#gameFrame').evaluate(el=>el.clientHeight);assert.ok(height>=bottom-2,JSON.stringify({viewport,height,bottom}));
   await page.locator('#openEditor').click();const box=await page.locator('#gameEditor').boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width+1&&box.y+box.height<=viewport.height+1);await page.locator('[data-window-minimize]').click();
  }
