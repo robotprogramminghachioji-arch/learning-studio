@@ -95,6 +95,10 @@ before(async()=>{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(require('node:fs').existsSync('/usr/bin/chromium')?'/usr/bin/chromium':chromium.executablePath()),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server?.close(resolve));});
+async function showLegacyWebLessons(page){
+ const details=page.locator('#legacyWebLevel1');
+ if(await details.count()&&!await details.evaluate(el=>el.open))await details.locator('summary').click();
+}
 async function openStudio(t,{role='student',mobile=false,holdReads=false,failReads=false,failWrites=false,remoteCode,completedThrough=0,localProgress,cachedAssets=false,workbook,extraLessons=[],courseAccess,startAtHome=false}={}){
  if(completedThrough){
   remoteCode={...remoteCode,pageWork:{...remoteCode?.pageWork,_learning:{version:1,currentPage:1,testSubmitted:completedThrough>=11,completed:Object.fromEntries(Array.from({length:12},(_,i)=>['p'+String(i+1).padStart(2,'0'),i<completedThrough]))}}};
@@ -137,7 +141,7 @@ async function openStudio(t,{role='student',mobile=false,holdReads=false,failRea
  await page.goto(base);
  if(startAtHome){await page.waitForSelector('.course');return page;}
  await page.waitForSelector('[data-course=web]');
- await page.locator('[data-course=web][data-level="1"]').click();
+ await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);
  await page.locator(`[data-id="${lessonId}"]`).click();
  await page.waitForSelector('#webHtmlEditor');
  return page;
@@ -184,7 +188,7 @@ test('Page navigation, minimization and reload preserve HTML/CSS/JS and per-page
  assert.ok(await page.locator('input[name=hl1q0][value="1"]').isChecked());assert.ok(await page.locator('input[type=checkbox][data-index="5"]').isChecked());
  assert.equal(await page.locator('textarea[data-index="6"]').inputValue(),'エディターとブラウザの役割の回答');
  await editor(page);for(const [lang,text] of Object.entries(code))assert.equal(await page.locator({html:'#webHtmlEditor',css:'#webCssEditor',js:'#webJsEditor'}[lang]).inputValue(),text);
- await page.reload();await page.waitForSelector('[data-course=web]');await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${lessonId}"]`).click();
+ await page.reload();await page.waitForSelector('[data-course=web]');await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${lessonId}"]`).click();
  await page.waitForSelector('#webHtmlEditor');assert.equal(await page.locator('#webHtmlEditor').inputValue(),code.html);await minimize(page);
  assert.equal(await page.locator('#hl1PageSelect').inputValue(),'2');
  assert.equal(await page.locator('textarea[data-index="6"]').inputValue(),'エディターとブラウザの役割の回答');
@@ -281,7 +285,7 @@ test('Teacher still has seven courses, student/lesson management and standalone 
  await page.locator('#manage').click();await page.locator('#tabStudents').click();assert.ok((await page.locator('#teacherBody').textContent()).includes('生徒'));
  await page.locator('#tabLessons').click();assert.ok((await page.locator('#teacherBody').textContent()).includes('教材'));
  await page.locator('#tabGrades').click();assert.ok((await page.locator('#teacherBody').textContent()).includes('採点'));
- await page.locator('#home').click();await page.locator('[data-course=web][data-level="2"]').click();
+ await page.locator('#home').click();await page.locator('[data-course=web][data-level="2"]').click();await showLegacyWebLessons(page);
  await page.locator('[data-id="test-web-level2"]').click();await page.waitForSelector('#webHtmlEditor');
  assert.equal(await page.locator('#hl1EditorWindow').count(),0);await page.locator('#webHtmlEditor').fill('<h1>通常教材も編集可</h1>');await page.locator('#webRun').click();
  assert.equal(await page.frameLocator('#webPreview').locator('h1').textContent(),'通常教材も編集可');
@@ -294,7 +298,7 @@ test('Cloud-only answers restore on the initial page and a local code draft wins
  await minimize(page);await selectPage(page,2);assert.equal(await page.locator('textarea[data-index="6"]').inputValue(),'クラウドから復元');
  await editor(page);await page.locator('#webHtmlEditor').fill('<h1>端末に残る最新の作品</h1>');
  // Reload before the autosave, leaving the fixture's cloud HTML stale.
- await page.reload();await page.waitForSelector('[data-course=web]');await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${lessonId}"]`).click();
+ await page.reload();await page.waitForSelector('[data-course=web]');await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${lessonId}"]`).click();
  await page.waitForSelector('#webHtmlEditor');
  await page.waitForFunction(()=>document.querySelector('#webSaveState').textContent.includes('端末の入力'));
  assert.equal(await page.locator('#webHtmlEditor').inputValue(),'<h1>端末に残る最新の作品</h1>');
@@ -386,7 +390,7 @@ test('Editor drag/resize cannot cover navigation and reserved space is removed w
  await closeTo(await page.locator('body').evaluate(el=>parseFloat(getComputedStyle(el).paddingTop)),(await page.locator('#lsHeader').boundingBox()).height);
  assert.equal(await page.locator('.course').count(),7);
  // Re-entering must register a single bar and re-establish the reserved band.
- await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${lessonId}"]`).click();
+ await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${lessonId}"]`).click();
  await page.waitForSelector('#webHtmlEditor');await settleLayout(page);
  assert.equal(await page.locator('.hl1-page-navigation').count(),1);
  await assertPageControlsUsable(page);
@@ -667,7 +671,7 @@ for(const role of ['student','teacher'])test(`Shared header survives logout/logi
  }
  await page.locator('[data-course=python][data-level="1"]').click();await page.locator('.lesson-tile').first().click();
  await assertUnifiedHeader(page,{workbook:false});
- await page.locator('#home').click();await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${lessonId}"]`).click();
+ await page.locator('#home').click();await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${lessonId}"]`).click();
  await page.waitForSelector('#webHtmlEditor');await settleLayout(page);await assertUnifiedHeader(page);
  assert.equal(await page.locator('#lsHeader .hl1-page-navigation').count(),1);
 });
@@ -734,7 +738,7 @@ test('A phone with cached unversioned modules updates the lesson after deploymen
  const cachedRequests=bareCompanionRequests;assert.ok(cachedRequests>0);
  serveOldRelease=false;
  await page.reload();await page.waitForSelector('[data-course=web]');
- await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${lessonId}"]`).click();
+ await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${lessonId}"]`).click();
  await page.waitForSelector('#webHtmlEditor');await minimize(page);
  assert.equal(await page.locator('#hl1PageSelect').inputValue(),'2');
  assert.equal(await page.locator('#webHtmlEditor').inputValue(),'<h1>消してはいけない作品</h1>');
@@ -793,7 +797,7 @@ test('Final assessment has twelve required questions, preserves drafts and submi
  const page=await openStudio(t,{completedThrough:11});await minimize(page);
  assert.equal(await page.locator('#submitTest textarea').count(),12);
  for(const field of await page.locator('#submitTest textarea').all())await field.fill('学習した内容を説明する回答です');
- await page.reload();await page.waitForSelector('[data-course=web]');await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${lessonId}"]`).click();await page.waitForSelector('#webHtmlEditor');await minimize(page);
+ await page.reload();await page.waitForSelector('[data-course=web]');await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${lessonId}"]`).click();await page.waitForSelector('#webHtmlEditor');await minimize(page);
  assert.equal(await page.locator('#submitTest textarea').first().inputValue(),'学習した内容を説明する回答です');
  await page.locator('#submitTest button').click();await page.waitForFunction(()=>document.querySelector('#submitMsg').textContent.includes('全12問の回答を保存'));
  const saved=await page.evaluate(()=>window.__firebase.data.submissions['test-created']);assert.equal(saved.status,'pending');assert.ok(saved.response.includes('12.'));assert.ok(saved.response.includes('回答：学習した内容'));
@@ -893,7 +897,7 @@ for(const mobile of [false,true])test(`Every workbook page includes matching lea
 
 async function courseData(){return JSON.parse(await fs.readFile(path.join(root,'assets/web-course.json'),'utf8'));}
 async function openCourseLesson(page,lesson){
- await page.locator('#home').click();await page.locator(`[data-course=web][data-level="${lesson.level}"]`).click();
+ await page.locator('#home').click();await page.locator(`[data-course=web][data-level="${lesson.level}"]`).click();await showLegacyWebLessons(page);
  await page.locator(`[data-id="${lesson.id}"]`).click();await page.locator('#webHtmlEditor').waitFor({state:'attached'});
  await page.locator('[data-course-practice]').click();
  const frame=page.frameLocator('#webPreview');await frame.locator('main[data-game]').waitFor();return frame;
@@ -1008,13 +1012,13 @@ test('Teacher registers drafts, preserves edited lessons, publishes deliberately
  await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('全教材が登録済み'));
  assert.equal(await page.evaluate(()=>window.__firebase.writes.length),writes);
  const studentDraft=await openStudio(t,{startAtHome:true,extraLessons:registered});
- await studentDraft.locator('[data-course=web][data-level="1"]').click();assert.equal(await studentDraft.locator('[data-id^="web1-"]').count(),0);
+ await studentDraft.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(studentDraft);assert.equal(await studentDraft.locator('[data-id^="web1-"]').count(),0);
  await page.locator('#publishFoundations').click();await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('公開処理が完了'));
  const published=await page.evaluate(()=>Object.values(window.__firebase.data.lessons).filter(l=>l.id.startsWith('web1-')));
  assert.equal(published.every(l=>l.published===true),true);assert.equal(published.find(l=>l.id===first.id).title,first.title);
  const student=await openStudio(t,{startAtHome:true,extraLessons:published});
  for(let level=1;level<=5;level++){await student.locator('[data-course=web][data-level="'+level+'"]').click();assert.equal(await student.locator('[data-id^="web1-"]').count(),6);await student.locator('#home').click();}
- await student.locator('[data-course=web][data-level="1"]').click();await student.locator('[data-id="'+first.id+'"]').click();
+ await student.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(student);await student.locator('[data-id="'+first.id+'"]').click();
  assert.equal(await student.locator('.lesson-text').first().textContent(),first.explanation);
 });
 
@@ -1069,7 +1073,7 @@ for(const mobile of [false,true])test(`All thirty illustrated workbooks load fiv
  const page=await openStudio(t,{role:'teacher',mobile,startAtHome:true});
  const course=await courseData(),guides=JSON.parse(await fs.readFile(path.join(root,'assets/web-course-guides.json'),'utf8'));
  for(const lesson of course.lessons){
-  await page.locator('#home').click();await page.locator(`[data-course=web][data-level="${lesson.level}"]`).click();await page.locator(`[data-id="${lesson.id}"]`).click();
+  await page.locator('#home').click();await page.locator(`[data-course=web][data-level="${lesson.level}"]`).click();await showLegacyWebLessons(page);await page.locator(`[data-id="${lesson.id}"]`).click();
   await page.locator('#coursePageSelect').waitFor();assert.equal(await page.locator('#webCourseEditorWindow').isVisible(),false);
   for(let n=1;n<=5;n++){
    await page.locator('#coursePageSelect').selectOption(String(n));
@@ -1130,7 +1134,7 @@ for(const mobile of [false,true])test(`Course floating editor preserves draft an
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.locator('#webCourseEditorOpen').click();assert.equal(await page.locator('#webHtmlEditor').inputValue(),code);assert.equal(await frame.locator('#score').textContent(),'2');
  await page.locator('#lsHelp').click();await page.locator('#lsHelpClose').click();await page.waitForFunction(()=>document.activeElement===document.querySelector('#lsHelp'));assert.equal(await frame.locator('#score').textContent(),'2');
- if(mobile)await win.locator('[data-window-minimize]').click();else{await win.locator('[data-window-move]').focus();await page.keyboard.press('Escape');}
+ if(mobile)await win.locator('[data-window-minimize]').click();else{await win.locator('[data-window-move]').press('Escape');}
  assert.equal(await win.isVisible(),false);await page.locator('#webCourseEditorOpen').click();
  assert.equal(await page.locator('#webHtmlEditor').inputValue(),code);
  for(const size of mobile?[{width:320,height:568},{width:844,height:390},{width:375,height:360}]:[{width:1280,height:720}]){
@@ -1240,7 +1244,7 @@ async function assertCourseNavigationSync(page,lesson,n,{visible=true}={}){
 for(const mobile of [false,true])test(`Top and bottom page arrows and next-lesson buttons synchronize all thirty lessons (${mobile?'mobile':'desktop'})`,async t=>{
  const course=await courseData(),published=course.lessons.map(l=>({...l,published:true}));
  const page=await openStudio(t,{mobile,startAtHome:true,extraLessons:published});
- await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${published[0].id}"]`).click();
+ await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${published[0].id}"]`).click();
  for(let i=0;i<published.length;i++){
   const lesson=published[i];await assertCourseNavigationSync(page,lesson,1,{visible:i>0});
   for(let n=2;n<=5;n++){
@@ -1259,13 +1263,13 @@ for(const mobile of [false,true])test(`Top and bottom page arrows and next-lesso
 for(const mobile of [false,true])test(`Next lesson always starts at page one and Back restores the previous page (${mobile?'mobile':'desktop'})`,async t=>{
  const course=await courseData(),a={...course.lessons[2],published:true},b={...course.lessons[3],published:true};
  const page=await openStudio(t,{mobile,startAtHome:true,extraLessons:[a,b]});
- await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${a.id}"]`).click();
+ await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${a.id}"]`).click();
  await page.locator('#coursePageNext').click();await page.locator('#coursePageNext').click();await assertCourseNavigationSync(page,a,3);
  await page.evaluate(id=>sessionStorage.setItem('learning-studio-visual-page:student-uid:'+id,'5'),b.id);
  await page.locator(`[data-open-lesson="${b.id}"]`).click();await assertCourseNavigationSync(page,b,1);
  await page.locator('#coursePageSelect').selectOption('4');await assertCourseNavigationSync(page,b,4);
  await page.locator('#lsPageBack').click();await assertCourseNavigationSync(page,a,3);
- await page.reload();await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${a.id}"]`).click();await assertCourseNavigationSync(page,a,3);
+ await page.reload();await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${a.id}"]`).click();await assertCourseNavigationSync(page,a,3);
 });
 
 test('Late images from an old page cannot overwrite the current lesson or explanation',async t=>{
@@ -1274,7 +1278,7 @@ test('Late images from an old page cannot overwrite the current lesson or explan
  let release,started;const gate=new Promise(r=>release=r),requested=new Promise(r=>started=r);
  await page.route('**/web1-l1-lesson03-code.svg*',async route=>{started();await gate;try{await route.fulfill({contentType:'image/svg+xml',body:await fs.readFile(path.join(root,'assets/web-course-visuals/web1-l1-lesson03-code.svg'))});}catch{/* Chromium may cancel an image no longer in the document. */}});
  t.after(()=>release());
- await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${a.id}"]`).click();
+ await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${a.id}"]`).click();
  await page.locator('#coursePageNext').click();await page.locator('#coursePageNext').click();await requested;
  assert.ok((await page.locator('#coursePageLoadStatus').textContent()).includes('3ページ'));
  await page.locator('#coursePageNext').click();await page.locator('#coursePageNext').click();await page.locator(`[data-open-lesson="${b.id}"]`).click();
@@ -1287,7 +1291,7 @@ test('Late images from an old page cannot overwrite the current lesson or explan
 test('Page changes keep an unfinished answer, and cancelling a lesson change keeps every panel in sync',async t=>{
  const course=await courseData(),a={...course.lessons[2],published:true},b={...course.lessons[3],published:true};
  const page=await openStudio(t,{startAtHome:true,extraLessons:[a,b]});
- await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${a.id}"]`).click();await page.locator('#coursePageSelect').selectOption('5');
+ await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${a.id}"]`).click();await page.locator('#coursePageSelect').selectOption('5');
  await page.locator('#submitTest textarea').fill('まだ提出していない振り返り');
  await page.locator('#coursePagePrev').click();await assertCourseNavigationSync(page,a,4);
  await page.locator('#coursePageNext').click();await assertCourseNavigationSync(page,a,5);assert.equal(await page.locator('#submitTest textarea').inputValue(),'まだ提出していない振り返り');
@@ -1310,7 +1314,7 @@ test('All thirty completion previews have lossless high-resolution pixels for en
 
 for(const mobile of [false,true])test(`Explicit previous and next page labels fit and work at narrow and wide sizes (${mobile?'mobile':'desktop'})`,async t=>{
  const course=await courseData(),lesson=course.lessons[0],page=await openStudio(t,{role:'teacher',mobile,startAtHome:true});
- await page.locator('[data-course=web][data-level="1"]').click();await page.locator(`[data-id="${lesson.id}"]`).click();
+ await page.locator('[data-course=web][data-level="1"]').click();await showLegacyWebLessons(page);await page.locator(`[data-id="${lesson.id}"]`).click();
  const sizes=mobile?[{width:375,height:812},{width:320,height:812},{width:812,height:375}]:[{width:1440,height:1000},{width:768,height:1000}];
  for(const size of sizes){
   await page.setViewportSize(size);await page.locator('#coursePageSelect').selectOption('1');
@@ -1372,7 +1376,7 @@ for(const role of ['student','teacher'])test(`Registered stock text updates with
  const page=await openStudio(t,{role,startAtHome:true,extraLessons:registered});
  for(let i=0;i<registered.length;i++){
   const saved=registered[i],current=course.lessons[i];
-  await page.locator('#home').click();await page.locator(`[data-course=web][data-level="${saved.level}"]`).click();await page.locator(`[data-id="${saved.id}"]`).click();
+  await page.locator('#home').click();await page.locator(`[data-course=web][data-level="${saved.level}"]`).click();await showLegacyWebLessons(page);await page.locator(`[data-id="${saved.id}"]`).click();
   await page.locator('#webHtmlEditor').waitFor({state:'attached'});
   assert.equal(await page.locator('.lesson-text').first().textContent(),i%3===1?saved.explanation:current.explanation);
   assert.equal(await page.locator('.lesson-text').nth(1).textContent(),i%5===2?saved.practice:current.practice);
@@ -1656,9 +1660,9 @@ for(const mobile of [false,true])test(`Picture games return to the same lesson, 
  await page.locator('#submitTest textarea').fill('画像を使ったゲームを作りました。');
  await page.locator('#coursePageSelect').selectOption('3');
  await page.waitForTimeout(3600);const writes=await page.evaluate(()=>window.__firebase.writes.length);
- await page.locator('[data-picture-game=hide]').click();
+ await page.locator('[data-picture-lesson=picture-l1-lesson01]').click();
  const lab=page.frameLocator('.picture-games-dialog>iframe');
- await lab.locator('#selectedTitle').filter({hasText:'モンスターかくれんぼ'}).waitFor();
+ await lab.locator('#selectedTitle').filter({hasText:'おやつキャッチ'}).waitFor();
  await lab.frameLocator('#gameFrame').locator('#start:not([disabled])').waitFor();
  await page.locator('.picture-games-close').click();await page.locator('.picture-games-dialog').waitFor({state:'detached'});
  assert.equal(await page.locator('.picture-games-dialog').count(),0);
@@ -1667,4 +1671,46 @@ for(const mobile of [false,true])test(`Picture games return to the same lesson, 
  assert.equal(await page.locator('#submitTest textarea').inputValue(),'画像を使ったゲームを作りました。');
  assert.equal(await preview.locator('#score').textContent(),'1');
  assert.equal(await page.evaluate(()=>window.__firebase.writes.length),writes);
+});
+
+for(const mobile of [false,true])test(`New level one has six dedicated lessons and collapsed legacy materials (${mobile?'mobile':'desktop'})`,async t=>{
+ const page=await openStudio(t,{role:'teacher',startAtHome:true,mobile});
+ await page.locator('[data-course=web][data-level="1"]').click();
+ assert.match(await page.locator('.picture-level-one>h1').textContent(),/Web開発コース①.*レベル1/);
+ assert.equal(await page.locator('.picture-lesson-card').count(),6);
+ await page.screenshot({path:`/tmp/web-level1-index-${mobile?'phone':'pc'}.png`,fullPage:true});
+ assert.equal(await page.locator('#legacyWebLevel1').evaluate(el=>el.open),false);
+ assert.equal(await page.locator('#legacyWebLevel1 [data-id]').first().isVisible(),false);
+ await page.locator('.picture-lesson-card').first().click();
+ const lab=page.frameLocator('.picture-games-dialog>iframe');
+ await lab.frameLocator('#gameFrame').locator('#start:not([disabled])').waitFor();
+ for(let unit=1;unit<=6;unit++){
+  assert.match(await lab.locator('#courseContext').textContent(),new RegExp('レベル1 / 第'+unit+'回'));
+  assert.equal(await lab.locator('#gameChoices').isVisible(),unit>=5);
+  for(let p=1;p<=5;p++){
+   assert.equal(await lab.locator('#guideCount').textContent(),`${p} / 5`);
+   assert.ok(await lab.locator('#guidePage ol li').count()>=4);
+   const text=await lab.locator('#guidePage').textContent();
+   assert.ok(!text.includes('星を集めるボタン'));assert.ok(!text.includes('元の教材の課題'));
+   assert.ok((await lab.locator('.guide-check').textContent()).length>25);
+   if(p<5)await lab.locator('#guideNext').click();
+  }
+  await lab.locator('#lessonReflection').fill('第'+unit+'回で変更したコードと確認結果のメモ');
+  if(unit<6)await lab.locator('#nextLesson').click();
+ }
+ assert.equal(await lab.locator('#nextLesson').isEnabled(),false);
+ await lab.locator('#previousLesson').click();await lab.locator('#guideNext').click();
+ assert.equal(await lab.locator('#guideCount').textContent(),'2 / 5');
+ await lab.locator('#labBrandHome').click();await page.locator('.picture-games-dialog').waitFor({state:'detached'});
+ assert.equal(await page.locator('.course').count(),7);
+ assert.equal(await page.locator('#lsLessonNavigation').isVisible(),false);
+});
+
+for(const mobile of [false,true])test(`Learning Studio brand returns from old teacher preview to the top (${mobile?'mobile':'desktop'})`,async t=>{
+ const course=await courseData(),lesson=course.lessons[2];
+ const page=await openStudio(t,{role:'teacher',startAtHome:true,mobile});
+ await openCourseLesson(page,lesson);await page.locator('[data-window-minimize]').click();
+ assert.equal(await page.locator('#lsBrandHome').getAttribute('href'),'index.html');
+ await page.locator('#lsBrandHome').click();await page.locator('.course').first().waitFor();
+ assert.equal(await page.locator('.course').count(),7);assert.equal(await page.locator('#lsLessonNavigation').isVisible(),false);
 });

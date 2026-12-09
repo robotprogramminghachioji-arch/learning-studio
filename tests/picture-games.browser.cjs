@@ -46,7 +46,7 @@ test('catch responds to arrows and touch, scores a catch, pauses, resets and exp
  const left=await frame.locator('.player').evaluate(el=>parseFloat(el.style.left));await frame.locator('[data-direction=right]').click();assert.ok(await frame.locator('.player').evaluate(el=>parseFloat(el.style.left))>left);
  await frame.locator('[data-direction=left]').click();await frame.clock.runFor(6500);assert.ok(Number(await frame.locator('#score').textContent())>=1);
  await frame.locator('#pause').click();const score=await frame.locator('#score').textContent();await frame.clock.fastForward(10000);assert.equal(await frame.locator('#score').textContent(),score);
- await frame.locator('#difficulty').selectOption('challenge');await frame.clock.fastForward(46000);assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'false');assert.match(await frame.locator('#resultTitle').textContent(),/ありがとう/);
+ await frame.locator('#difficulty').selectOption('challenge');await frame.locator('#start').click();await frame.clock.fastForward(46000);assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'false');assert.match(await frame.locator('#resultTitle').textContent(),/ありがとう/);
  await frame.locator('#start').click();assert.equal(await frame.locator('#score').textContent(),'0');assert.equal(await frame.locator('#time').textContent(),'45秒');assert.deepEqual(errors,[]);
 });
 
@@ -91,6 +91,46 @@ test('floating editor edits live code, preserves drafts, and downloads a self-co
 test('edited code stays opaque and cannot request external images, scripts or data',async t=>{
  const {page,frame}=await open(t);const escaped=[];await page.route('https://example.com/**',route=>{escaped.push(route.request().url());return route.abort();});
  await page.locator('#openEditor').click();await page.locator('[data-lang=js]').click();await page.locator('#gameCode').fill(`document.body.innerHTML='<p id="isolation">isolated</p>';try{parent.document.body.dataset.escaped='yes'}catch(e){};fetch('https://example.com/data').catch(()=>{});const img=new Image();img.src='https://example.com/image.png';document.body.append(img);`);await page.locator('#applyCode').click();await frame.locator('#isolation').waitFor();assert.equal(await page.locator('body').getAttribute('data-escaped'),null);await page.waitForTimeout(100);assert.deepEqual(escaped,[]);
+});
+
+test('settings changes wait for Play before, during, after pausing and after clearing a game',async t=>{
+ const {page,frame}=await open(t);
+ for(const game of ['catch','hide','rescue','maze']){
+  await page.locator(`[data-game=${game}]`).click();await frame.locator('#start:not([disabled])').waitFor();
+  await frame.locator('#character').selectOption('robot');assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'false');
+  await frame.locator('#start').click();await frame.locator('#pause').click();
+  await frame.locator('#character').selectOption('dino');assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'false');assert.equal(await frame.locator('#score').textContent(),'0');
+  await frame.locator('#start').click();await frame.locator('#scene').selectOption('forest');assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'false');
+  await frame.locator('#difficulty').selectOption('challenge');assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'false');assert.match(await frame.locator('#settingsHelp').textContent(),/あそぶ.*始まりません/);
+ }
+ await page.locator('[data-game=hide]').click();await frame.locator('#start').click();
+ for(let i=0;i<3;i++)await frame.locator('.hiding-spot:has(.sprite)').nth(i).click();
+ assert.equal(await frame.locator('#result').isVisible(),true);await frame.locator('#character').selectOption('robot');
+ assert.equal(await frame.locator('#result').isVisible(),false);assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'false');
+});
+
+test('previous browser draft keeps custom HTML, CSS and settings while its stock engine is upgraded',async t=>{
+ const {page,frame}=await open(t);const text=await fs.readFile(path.join(__dirname,'../assets/picture-game-legacy.js'),'utf8');
+ const previous=await import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'));
+ const draft={html:previous.PREVIOUS_PICTURE_HTML.catch.replace('<h1>おやつキャッチ</h1>','<h1>前に作った作品</h1>'),css:previous.PREVIOUS_PICTURE_CSS.replace('#ff6c74','#298fc5'),js:'const settings='+JSON.stringify({game:'catch',character:'robot',scene:'forest',goal:5,fallSpeed:12,seconds:60})+';\n('+previous.PREVIOUS_PICTURE_ENGINE+')(settings);'};
+ await page.evaluate(value=>localStorage.setItem('learning-studio-picture-game:v1:catch',JSON.stringify(value)),draft);await page.reload();
+ await frame.locator('h1').filter({hasText:'前に作った作品'}).waitFor();await frame.locator('#start:not([disabled])').waitFor();
+ assert.equal(await frame.locator('#goal').textContent(),'5');assert.equal(await frame.locator('#character').inputValue(),'robot');
+ await frame.locator('#start').click();await frame.locator('#character').selectOption('cat');assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'false');
+ await page.locator('#openEditor').click();await page.locator('[data-lang=js]').click();const js=await page.locator('#gameCode').inputValue();assert.ok(js.includes('prepareWaiting'));assert.ok(js.includes('"fallSpeed":12'));
+ await page.locator('[data-lang=css]').click();assert.ok((await page.locator('#gameCode').inputValue()).includes('#298fc5'));
+});
+
+test('level-one tasks change real HTML, images, CSS and rules, then carry the original project to presentation',async t=>{
+ const {page,frame}=await open(t);
+ async function unit(n){await page.goto(`${base}/games.html?lesson=picture-l1-lesson0${n}`);await frame.locator('#start:not([disabled])').waitFor();await page.locator('#openEditor').click();}
+ await unit(1);await page.locator('#gameCode').fill((await page.locator('#gameCode').inputValue()).replace('</h1>','</h1>\n<p>追加した遊び方です。</p>'));await page.locator('#applyCode').click();await frame.getByText('追加した遊び方です。').waitFor();
+ await unit(2);await page.locator('#gameCode').fill((await page.locator('#gameCode').inputValue()).replace('</main>','<img class="lesson-picture" src="assets/picture-games/forest.png" alt="木と岩がある森"></main>'));await page.locator('#applyCode').click();await frame.locator('.lesson-picture').waitFor();assert.equal(await frame.locator('.lesson-picture').evaluate(img=>img.complete&&img.naturalWidth>0),true);
+ await unit(3);await page.locator('[data-lang=css]').click();await page.locator('#gameCode').fill((await page.locator('#gameCode').inputValue()).replace('background:#ff6c74','background:#298fc5'));await page.locator('#applyCode').click();await frame.locator('#start:not([disabled])').waitFor();assert.equal(await frame.locator('#start').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 143, 197)');
+ await unit(4);await page.locator('[data-lang=js]').click();await page.locator('#gameCode').fill((await page.locator('#gameCode').inputValue()).replace('"seconds": 45','"seconds": 60'));await page.locator('#applyCode').click();await frame.locator('#difficulty option[value=challenge]').filter({hasText:'60秒'}).waitFor({state:'attached'});await frame.locator('#difficulty').selectOption('challenge');assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'false');await frame.locator('#start').click();assert.equal(await frame.locator('#playfield').getAttribute('data-running'),'true');
+ await page.goto(`${base}/games.html?lesson=picture-l1-lesson05`);await page.locator('[data-game=maze]').click();await frame.locator('#start:not([disabled])').waitFor();await page.locator('#openEditor').click();await page.locator('#gameCode').fill((await page.locator('#gameCode').inputValue()).replace('<h1>宇宙ねこ迷路</h1>','<h1>ボクの宇宙旅行</h1>'));await page.locator('#applyCode').click();await frame.locator('h1').filter({hasText:'ボクの宇宙旅行'}).waitFor();await page.locator('[data-window-minimize]').click();
+ await page.locator('#nextLesson').click();await frame.locator('h1').filter({hasText:'ボクの宇宙旅行'}).waitFor();assert.match(await page.locator('#courseContext').textContent(),/第6回/);assert.equal(await frame.locator('#difficulty option[value=challenge]').textContent(),'チャレンジ・60秒');
+ for(let i=0;i<4;i++)await page.locator('#guideNext').click();await page.locator('#lessonReflection').fill('PCとスマホで試し、説明を読みやすく直しました。');const next=page.waitForEvent('download');await page.locator('#saveReflection').click();const memo=await fs.readFile(await(await next).path(),'utf8');assert.match(memo,/第6回/);assert.match(memo,/説明を読みやすく直しました/);
 });
 
 test('320/375px and landscape: no horizontal overflow, full controls and bounded editor',async t=>{
