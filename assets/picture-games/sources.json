@@ -1,0 +1,27 @@
+{
+  "kind": "AI-generated original game illustrations",
+  "editing": "Original PNG bytes retained; CSS selects atlas cells at runtime.",
+  "files": [
+    {
+      "file": "sprites.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1531018,
+      "sha256": "1568304edc10cf8a5213634c55705766c95e7c3b1d31a4e2db2ae96efecce48e"
+    },
+    {
+      "file": "park.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 1737886,
+      "sha256": "c0b78eb8b6e6e94c792a4e48e9c619097f080d2bdd2347d729103d3573962830"
+    },
+    {
+      "file": "forest.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2527576,
+      "sha256": "db3678168f9055a21f8813af43d24f07c087dfbd3be28cbc433140b7f1fcc12a"
+    }
+  ]
+}

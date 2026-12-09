@@ -14,8 +14,8 @@ const versions={
   "assets/pdf-pages/html-level1-12.webp": "e8c7dfc9498f",
   "assets/pdfs/HTML_Level1_Guide.pdf": "f538ed5ac7bf",
   "assets/pdfs/html_lesson01.pdf": "ca2302c9b3ff",
-  "assets/vendor/fontkit.umd.min.js": "27b1d83981fa",
-  "assets/vendor/pdf-lib.min.js": "e407401e1d27",
+  "assets/vendor/fontkit.umd.min.js": "d8df561b9fba",
+  "assets/vendor/pdf-lib.min.js": "0f9a5cad0794",
   "assets/fonts/NotoSansJP-Regular.otf": "dff723ba59d5",
   "assets/web-course-visuals/web1-l1-lesson01-code.svg": "ebe2336d4c61",
   "assets/web-course-visuals/web1-l1-lesson01-diagram.svg": "c3732c78f748",
@@ -152,7 +152,10 @@ const versions={
   "assets/roblox-studio-media/l1-04-test-play-character.jpg": "cf9e7235ce34",
   "assets/roblox-studio-media/l1-05-transparency-05.jpg": "8ced14a8c0c9",
   "assets/roblox-studio-media/l1-06-duplicate-overlap.jpg": "2a140faa8136",
-  "assets/roblox-studio-media/l1-06-footing02-properties.png": "4a0d5ec0ce46"
+  "assets/roblox-studio-media/l1-06-footing02-properties.png": "4a0d5ec0ce46",
+  "assets/picture-games/forest.png": "db3678168f90",
+  "assets/picture-games/park.png": "c0b78eb8b6e6",
+  "assets/picture-games/sprites.png": "1568304edc10"
 };
 
 export function assetUrl(value){

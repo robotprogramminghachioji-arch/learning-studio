@@ -1,7 +1,7 @@
 import {ROBLOX_MEDIA,ROBLOX_COURSE} from './roblox-course-data.js?v=37b0fd0dfe39';
-import {robloxLesson} from './roblox-course.js?v=90204a98a65f';
-import {assetUrl} from './asset-versions.js?v=fc2d4c08e156';
-import {mountPageNavigation} from './page-navigation.js?v=2e96ac5ac303';
+import {robloxLesson} from './roblox-course.js?v=8ec62522c66b';
+import {assetUrl} from './asset-versions.js?v=886e7109657b';
+import {mountPageNavigation} from './page-navigation.js?v=067885ce2b97';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=items=>`<ol class="roblox-instructions">${items.map(text=>`<li>${esc(text)}</li>`).join('')}</ol>`;
 function sourceLink(source){return `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)} ↗</a>`;}
