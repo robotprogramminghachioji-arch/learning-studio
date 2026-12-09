@@ -119,7 +119,7 @@ for(const lesson of course.lessons){
   visualData[lesson.id]={...plan,...meta,poster:`assets/web-course-visuals/${lesson.id}-preview.png`,diagram:`assets/web-course-visuals/${lesson.id}-diagram.svg`,code:`assets/web-course-visuals/${lesson.id}-code.svg`};
 }
 outputs.set('assets/web-visual-data.js','// Generated from web-course-visuals.json and web-visual-manifest.json.\nexport const WEB_VISUALS='+JSON.stringify(visualData,null,2)+';\n');
-for(const dir of ['assets/pdf-pages','assets/pdfs','assets/vendor','assets/fonts','assets/web-course-visuals','assets/roblox-level1-media','assets/roblox-studio-media']){
+for(const dir of ['assets/pdf-pages','assets/pdfs','assets/vendor','assets/fonts','assets/web-course-visuals','assets/roblox-level1-media','assets/roblox-studio-media','assets/picture-games']){
   for(const name of (await readdir(path.join(root,dir))).sort()){
     if(!/\.(pdf|png|jpe?g|mp4|webp|svg|js|ttf|otf)$/.test(name))continue;
     const file=`${dir}/${name}`;versions[file]=hash(await readFile(path.join(root,file)));
@@ -140,7 +140,7 @@ async function moduleVersion(file,stack=[]){
   }
   outputs.set(file,source);const version=hash(source);completed.set(file,version);return version;
 }
-for(const htmlFile of ['index.html','help.html']){
+for(const htmlFile of ['index.html','help.html','games.html']){
 let html=await readFile(path.join(root,htmlFile),'utf8');
 for(const match of [...html.matchAll(/(src|href)="(assets\/[^"?]+)(?:\?[^"\s]*)?"/g)]){
   const file=match[2];

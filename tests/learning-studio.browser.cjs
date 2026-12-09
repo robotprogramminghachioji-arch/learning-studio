@@ -1435,7 +1435,8 @@ async function assertRobloxPage(page,lesson,n){
   if(task.code)assert.ok(visible.includes(task.code));
  }
  if(current.compare)assert.ok(body.includes(current.compare.predict)&&body.includes(current.compare.result));
- assert.equal(await page.locator('#robloxCurrentSheet .roblox-official a').getAttribute('href'),current.source.url);
+ // A chapter can also link to the Studio UI guide; validate the intended URL.
+ assert.equal(await page.locator('#robloxCurrentSheet .roblox-official a').evaluateAll((links,url)=>links.filter(a=>a.getAttribute('href')===url).length,current.source.url),1);
  assert.equal(await page.locator('#lsFinalSubmission').isVisible(),n===count);
  assert.equal(await page.locator('#webHtmlEditor').count(),0);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No page-level horizontal overflow');
@@ -1641,4 +1642,29 @@ for(const mobile of [false,true])test(`Roblox shape gallery, record tables and c
  assert.equal((await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n'),script.replace(/\r\n/g,'\n'));
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.locator('.roblox-code').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(os.tmpdir(),`roblox-v2-script-${mobile?'mobile':'desktop'}.png`)});
+});
+
+for(const mobile of [false,true])test(`Picture games return to the same lesson, code, answer and preview (${mobile?'mobile':'desktop'})`,async t=>{
+ const course=await courseData(),lesson={...course.lessons[0],published:true};
+ const page=await openStudio(t,{startAtHome:true,mobile,extraLessons:[lesson]});
+ const preview=await openCourseLesson(page,lesson);
+ await preview.locator('#collect').click();
+ const original=await page.locator('#webHtmlEditor').inputValue();
+ await page.locator('#webHtmlEditor').fill(original.replace('</h1>',' 自分の作品</h1>'));
+ await page.locator('[data-window-minimize]').click();
+ await page.locator('#coursePageSelect').selectOption('5');
+ await page.locator('#submitTest textarea').fill('画像を使ったゲームを作りました。');
+ await page.locator('#coursePageSelect').selectOption('3');
+ await page.waitForTimeout(3600);const writes=await page.evaluate(()=>window.__firebase.writes.length);
+ await page.locator('[data-picture-game=hide]').click();
+ const lab=page.frameLocator('.picture-games-dialog>iframe');
+ await lab.locator('#selectedTitle').filter({hasText:'モンスターかくれんぼ'}).waitFor();
+ await lab.frameLocator('#gameFrame').locator('#start:not([disabled])').waitFor();
+ await page.locator('.picture-games-close').click();await page.locator('.picture-games-dialog').waitFor({state:'detached'});
+ assert.equal(await page.locator('.picture-games-dialog').count(),0);
+ assert.equal(await page.locator('#coursePageSelect').inputValue(),'3');
+ assert.match(await page.locator('#webHtmlEditor').inputValue(),/自分の作品/);
+ assert.equal(await page.locator('#submitTest textarea').inputValue(),'画像を使ったゲームを作りました。');
+ assert.equal(await preview.locator('#score').textContent(),'1');
+ assert.equal(await page.evaluate(()=>window.__firebase.writes.length),writes);
 });

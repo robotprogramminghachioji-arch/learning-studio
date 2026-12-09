@@ -1,11 +1,12 @@
-import {ROBLOX_COURSE,robloxLesson,robloxLessonData,withRobloxTemplates,refreshRobloxText,robloxLevelIntro,robloxLessonIntro} from './roblox-course.js?v=90204a98a65f';
-import {mountRobloxReader} from './roblox-reader.js?v=52bf3133224b';
-import {mountIllustratedWebCourse} from './illustrated-web-course.js?v=7c8095f96b97';
-import {WEB_COURSE,foundationLesson,courseLessonData,withCourseTemplates,refreshCourseText,roadmapHtml,levelIntro,lessonIntro} from './web-course.js?v=be177bdf308e';
-import {mountFinalAssessment} from './final-assessment.js?v=7a1ea26cf553';
-import {initializeHeader} from './page-navigation.js?v=2e96ac5ac303';
-import {mountWebWorkspace} from './web-workspace.js?v=f29a569ab22e';
-import {mountHtmlLevel1Companion} from './html-level1-companion.js?v=a33ea22c817f';
+import {openPictureGames} from './picture-game-launcher.js?v=a9fbfff7ee9f';
+import {ROBLOX_COURSE,robloxLesson,robloxLessonData,withRobloxTemplates,refreshRobloxText,robloxLevelIntro,robloxLessonIntro} from './roblox-course.js?v=8ec62522c66b';
+import {mountRobloxReader} from './roblox-reader.js?v=16a59d5edd6e';
+import {mountIllustratedWebCourse} from './illustrated-web-course.js?v=abfdb73e7bc0';
+import {WEB_COURSE,foundationLesson,courseLessonData,withCourseTemplates,refreshCourseText,roadmapHtml,levelIntro,lessonIntro} from './web-course.js?v=3807b4e737b2';
+import {mountFinalAssessment} from './final-assessment.js?v=7265478edfa1';
+import {initializeHeader} from './page-navigation.js?v=067885ce2b97';
+import {mountWebWorkspace} from './web-workspace.js?v=44846a9cdd83';
+import {mountHtmlLevel1Companion} from './html-level1-companion.js?v=0e2546475a17';
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updatePassword} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,getDoc,getDocs,collection,query,where,setDoc,updateDoc,addDoc,deleteDoc,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
@@ -151,6 +152,7 @@ function noProfile(){userbar.innerHTML='<button id="logout" class="ghost small">
 function login(){appEl.innerHTML=`<section class="panel auth"><h1>Learning Studioにログイン</h1><form id="login"><label>区分<select name="kind"><option value="student">生徒</option><option value="teacher">先生</option></select></label><label>生徒ID（先生はメールアドレス）<input name="identifier" required autocomplete="username"></label><label>パスワード<input type="password" name="password" required autocomplete="current-password"></label><button>ログイン</button></form><div id="notice"></div></section>`;document.getElementById('login').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),id=String(f.get('identifier')).trim().toLowerCase(),email=id,out=document.getElementById('notice');out.textContent='確認中…';try{if(f.get('kind')==='student'){if(!sidOK(id))throw Error('ID形式が違います');let lookup=await getDoc(doc(db,'login_lookup',await hashId(id)));if(!lookup.exists())throw Error('認証できません');email=lookup.data().email;localStorage.setItem('ls_student_id',id)}else localStorage.removeItem('ls_student_id');await signInWithEmailAndPassword(auth,email,String(f.get('password')))}catch(err){out.innerHTML=msg('ログインエラー: '+(err.code || 'unknown'),true)}}}
 function nav(){return `<div class="tabs ls-main-nav"><button class="ghost" id="home">🏠 ホーム</button>${teacher?'<button class="ghost" id="manage">🧑‍🏫 先生用管理</button>':''}<button class="ghost" id="password">🔐 パスワード変更</button></div><div class="ls-page-controls"><button class="ghost" type="button" id="lsPageBack" ${currentScreen.kind==='home'&&screenHistory.length===0?'hidden':''}>← 前の画面に戻る</button><button class="ghost" type="button" id="lsPageTop">↑ ページ上部へ</button></div>`}
 function wireNav(){
+ appEl.querySelectorAll('[data-picture-game]').forEach(b=>b.onclick=()=>openPictureGames(b.dataset.pictureGame));
  appEl.querySelector('[data-course-practice]')?.addEventListener('click',()=>{const book=document.getElementById('webVisualWorkbook');if(book)book.dispatchEvent(new Event('course-open-editor'));else document.getElementById('webWorkspace')?.scrollIntoView({block:'start'});});
  appEl.querySelector('[data-course-check]')?.addEventListener('click',()=>{const book=document.getElementById('webVisualWorkbook');if(book)book.dispatchEvent(new Event('course-show-check'));else document.getElementById('lsFinalSubmission')?.scrollIntoView({block:'start'});});
  appEl.querySelectorAll('[data-web-roadmap]').forEach(b=>b.onclick=()=>moveTo({kind:'web-roadmap'}));
@@ -166,7 +168,7 @@ function wireNav(){
  document.getElementById('lsPageTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 }
 function render(){if(view==='web-roadmap')return webRoadmapScreen();if(view==='manage'&&!teacher)view='home';if(view==='manage')return manage();if(view==='lesson'&&selected)return lessonScreen(selected);home()}
-function home(){let h=`${nav()}<section class="panel"><h1>${teacher?'教材プレビュー':'こんにちは、'+esc(student.displayName)+'さん！'}</h1><p class="muted">教材を読む → 実際に練習する → テストを提出する</p></section><div class="grid">`;for(let [key,name] of Object.entries(courses)){if(!teacher&&!student.allowedCourses.includes(key))continue;h+=`<article class="course"><div class="icon">${icons[key]}</div><h3>${name}</h3><p class="muted tiny">${key==='web'?'HTML・CSS・JavaScriptをゲームで学ぶ':'レベル1〜5'}</p>${key==='web'?'<button class="ghost small web-roadmap-link" data-web-roadmap>コース①〜③の構成を見る</button>':''}<div class="level-grid">`;for(let lv=1;lv<=5;lv++){let count=lessons.filter(l=>l.course===key&&Number(l.level)===lv).length;h+=`<button data-course="${key}" data-level="${lv}" ${count?'':'disabled'}>Lv.${lv}</button>`}h+='</div></article>'}h+='</div>';appEl.innerHTML=h;wireNav();appEl.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>moveTo({kind:'level',course:b.dataset.course,level:Number(b.dataset.level)}))}
+function home(){let h=`${nav()}<section class="panel"><h1>${teacher?'教材プレビュー':'こんにちは、'+esc(student.displayName)+'さん！'}</h1><p class="muted">教材を読む → 実際に練習する → テストを提出する</p></section><div class="grid">`;for(let [key,name] of Object.entries(courses)){if(!teacher&&!student.allowedCourses.includes(key))continue;h+=`<article class="course"><div class="icon">${icons[key]}</div><h3>${name}</h3><p class="muted tiny">${key==='web'?'HTML・CSS・JavaScriptをゲームで学ぶ':'レベル1〜5'}</p>${key==='web'?'<button type="button" class="small" data-picture-game="catch">画像ゲームで遊ぶ・作る</button><button class="ghost small web-roadmap-link" data-web-roadmap>コース①〜③の構成を見る</button>':''}<div class="level-grid">`;for(let lv=1;lv<=5;lv++){let count=lessons.filter(l=>l.course===key&&Number(l.level)===lv).length;h+=`<button data-course="${key}" data-level="${lv}" ${count?'':'disabled'}>Lv.${lv}</button>`}h+='</div></article>'}h+='</div>';appEl.innerHTML=h;wireNav();appEl.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>moveTo({kind:'level',course:b.dataset.course,level:Number(b.dataset.level)}))}
 function webRoadmapScreen(){if(!teacher&&!student?.allowedCourses.includes('web')){view='home';return home();}appEl.innerHTML=nav()+roadmapHtml();wireNav();}
 function levelScreen(course,level){
  const arr=lessons.filter(x=>x.course===course&&Number(x.level)===level).sort((a,b)=>(a.order||0)-(b.order||0));
