@@ -1,4 +1,4 @@
-import {assetUrl} from './asset-versions.js?v=886e7109657b';
+import {assetUrl} from './asset-versions.js?v=710c415f516a';
 import {pageKey,requiredTask,pageRequirementsMet,learningState,unlockedThrough,pageStatus,mergeHistory} from './html-level1-progress.js?v=6870227eeca4';
 import {mountFloatingEditor} from './floating-editor.js?v=5b7434c51c8f';
 import {mountPageNavigation} from './page-navigation.js?v=067885ce2b97';
@@ -6,8 +6,8 @@ import {doc,getDoc,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebas
 
 import {DEFAULT_WORKBOOK} from './workbook-defaults.js?v=95ab371178ef';
 import {validateWorkbook,questionKey} from './workbook-model.js?v=1fbf7052033a';
-import {mountWorkbookEditor} from './workbook-editor.js?v=d77929c0916d';
-import {renderDocumentPage,downloadWorkbookPdf} from './workbook-pdf.js?v=0e6975fcc261';
+import {mountWorkbookEditor} from './workbook-editor.js?v=bad05db990be';
+import {renderDocumentPage,downloadWorkbookPdf} from './workbook-pdf.js?v=4d1639b6b05d';
 
 const escapeHtml = s => String(s??'').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const pad = n => String(n).padStart(2,'0');
