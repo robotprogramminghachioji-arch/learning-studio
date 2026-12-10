@@ -1,3 +1,4 @@
+import {PROGRAMMING_COURSE} from '../assets/programming-course.js';
 import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
@@ -26,6 +27,12 @@ function imageDimensions(bytes){
 }
 const outputs=new Map(),completed=new Map();
 const versions={};
+const programmingManifest=JSON.parse(await readFile(path.join(root,'assets/programming-media/manifest.json'),'utf8'));
+for(const lesson of PROGRAMMING_COURSE.lessons){
+  const meta=programmingManifest.lessons[lesson.id],file=path.join(root,'assets/programming-media',lesson.id+'.webp');
+  if(!meta||meta.sourceHash!==hash(JSON.stringify(lesson.solution))||meta.sha256!==createHash('sha256').update(await readFile(file)).digest('hex'))throw Error('Programming preview needs regeneration: '+lesson.id+'. Run node scripts/generate-programming-previews.mjs');
+}
+
 const modelSource=await readFile(path.join(root,'assets/workbook-model.js'),'utf8');
 const {validateWorkbook,prepareRevision}=await import('data:text/javascript;base64,'+Buffer.from(modelSource).toString('base64'));
 const workbookSource=await readFile(path.join(root,'assets/html-level1-workbook.json'),'utf8');
@@ -119,7 +126,7 @@ for(const lesson of course.lessons){
   visualData[lesson.id]={...plan,...meta,poster:`assets/web-course-visuals/${lesson.id}-preview.png`,diagram:`assets/web-course-visuals/${lesson.id}-diagram.svg`,code:`assets/web-course-visuals/${lesson.id}-code.svg`};
 }
 outputs.set('assets/web-visual-data.js','// Generated from web-course-visuals.json and web-visual-manifest.json.\nexport const WEB_VISUALS='+JSON.stringify(visualData,null,2)+';\n');
-for(const dir of ['assets/pdf-pages','assets/pdfs','assets/vendor','assets/fonts','assets/web-course-visuals','assets/roblox-level1-media','assets/roblox-studio-media','assets/picture-games']){
+for(const dir of ['assets/pdf-pages','assets/pdfs','assets/vendor','assets/fonts','assets/web-course-visuals','assets/roblox-level1-media','assets/roblox-studio-media','assets/picture-games','assets/programming-media']){
   for(const name of (await readdir(path.join(root,dir))).sort()){
     if(!/\.(pdf|png|jpe?g|mp4|webp|svg|js|ttf|otf)$/.test(name))continue;
     const file=`${dir}/${name}`;versions[file]=hash(await readFile(path.join(root,file)));
@@ -140,7 +147,7 @@ async function moduleVersion(file,stack=[]){
   }
   outputs.set(file,source);const version=hash(source);completed.set(file,version);return version;
 }
-for(const htmlFile of ['index.html','help.html','games.html']){
+for(const htmlFile of ['index.html','help.html','games.html','course.html']){
 let html=await readFile(path.join(root,htmlFile),'utf8');
 for(const match of [...html.matchAll(/(src|href)="(assets\/[^"?]+)(?:\?[^"\s]*)?"/g)]){
   const file=match[2];

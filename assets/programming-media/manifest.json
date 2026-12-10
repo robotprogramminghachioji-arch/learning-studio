@@ -1,0 +1,210 @@
+{
+  "generatedBy": "scripts/generate-programming-previews.mjs",
+  "viewport": {
+    "width": 900,
+    "height": 1100,
+    "deviceScaleFactor": 1.5
+  },
+  "lessons": {
+    "web40-l1-01": {
+      "sourceHash": "0e0643c5bb4d",
+      "sha256": "bca262c2599af7c45bc6b461d9901f3c81253bfabd733c07048a5d95ff92c498",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l1-02": {
+      "sourceHash": "ee94e6dd3e3a",
+      "sha256": "22cabdfebc722e7fe5279cec7bbf81745d6b099a3e3a3b71d275e2ec2c239fea",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l1-03": {
+      "sourceHash": "6e5d612ce2de",
+      "sha256": "1dc91ea045da45b555c104905e3e395cb9137186bf55c4e24ef87838dfa610fa",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l1-04": {
+      "sourceHash": "d2208255f401",
+      "sha256": "700621205afcdef1aada614923284f637bc0f6367cbf9fda241dd831b6551aff",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l1-05": {
+      "sourceHash": "23ca3e4fb07e",
+      "sha256": "a256f37441636e14f2b1bcf65a8b8b60c5211c4bafc183b70bfe28dcaf481f08",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l1-06": {
+      "sourceHash": "394fdc9947db",
+      "sha256": "4c1882066e43164f9731b9baba1d7c06c47c00fa2a6496bf1277dbd44d21109b",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l1-07": {
+      "sourceHash": "b702f7f8cd9b",
+      "sha256": "45cbb4765429674abdb527b7e4766842e6b7f323320e5368b5acd53819a1b76b",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l1-08": {
+      "sourceHash": "9c8f6a6f7627",
+      "sha256": "d4da2784243d91d86e6cc15ad3df9e9c151f80ce98f92f6e9a8855eb703a6807",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l2-01": {
+      "sourceHash": "a3a8a35a287f",
+      "sha256": "6cf1064c81123d8a891f71c8bad891af7035001c4704087db6451099375c5a00",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l2-02": {
+      "sourceHash": "c6492c45435a",
+      "sha256": "210e3061c8f3c58b4910265960e341b9acc378abb272bc98a07cd29ae8846ebe",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l2-03": {
+      "sourceHash": "d834133860b0",
+      "sha256": "41a3ed6b911739487743d4c3619d406b5d986a2fa78e3068dea24f0989d3d021",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l2-04": {
+      "sourceHash": "7b765c3fdd31",
+      "sha256": "198e39d5421baf388dc2f04c5dd3a6bab3887bed46a3fb31a5f2d29ebc78216c",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l2-05": {
+      "sourceHash": "bba9cdfdfdfc",
+      "sha256": "85c791fe1d39d7cf06979cf755510031f2b01515924f0df256d0265c1b5d33e8",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l2-06": {
+      "sourceHash": "9ed3687a8f26",
+      "sha256": "46e8c5488399160d13dc95a94f5ba165952db0119bcbdd9ff397a7029b92fea0",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l2-07": {
+      "sourceHash": "184859e841aa",
+      "sha256": "8f5c9099c557194483bd933c561cec0c80d55aff095ac041fa5b6742d8dfc7d5",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l2-08": {
+      "sourceHash": "1285a177d037",
+      "sha256": "92743b6fc6ed7277ade3f0e315eefc9ead22b02729de38d7682ed315eee2aa43",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l3-01": {
+      "sourceHash": "960ab2dcb705",
+      "sha256": "2172a4045ba0f09d5918eda80bee95dae57e9dde0d6ec39bac1e2b7960821139",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l3-02": {
+      "sourceHash": "88035112ccdf",
+      "sha256": "bd165e25821e437489ec5fee8ca831ea3a654407f535dfd3ed11f9936a81adb6",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l3-03": {
+      "sourceHash": "d308be83a465",
+      "sha256": "40a849c140407c09938e323f1638dcf538970330c8481dd9d2236c76f01de663",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l3-04": {
+      "sourceHash": "9969385da08a",
+      "sha256": "1032357e72a652b809ae68b56956c35a5be57d1dc92944b3164b5de68932ac1c",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l3-05": {
+      "sourceHash": "a07ceb4bf912",
+      "sha256": "f211ac7bad677170fee2899a697748267a4e939a4edd5d92159610acdfe74a01",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l3-06": {
+      "sourceHash": "b8344e35e3cd",
+      "sha256": "2af60567bf8b1741660f24b9d51940596c3d8cd89074aee4d618f7cd69430430",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l3-07": {
+      "sourceHash": "a7e639b5ead5",
+      "sha256": "88506e6b4d8f46f8bfc15d6cc958c4c00d5f38b493cec8137190bd300b74a744",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l3-08": {
+      "sourceHash": "39ef77f31162",
+      "sha256": "e2c52e9ed6a811e1071b7080cf70741cc46c0dcbeb3f9ccf133c0da7c31f1148",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l4-01": {
+      "sourceHash": "23fd1462fce1",
+      "sha256": "76a9946fdf68d8837515f27abc2938be7e9df683e75eda40a1d4623787afd797",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l4-02": {
+      "sourceHash": "1d4e5c6ebb21",
+      "sha256": "94c5c1ca235ae867452a9dd2f1a01248e1890a7d8096d9757772773dc780de94",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l4-03": {
+      "sourceHash": "011bc19e94b7",
+      "sha256": "bfaad6e495133b9de8bb7cdbfb75e04460efb203441216e601c75ce320553c20",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l4-04": {
+      "sourceHash": "0750d9fcfd0c",
+      "sha256": "04615dc3d001b4186442e00a070b55644e98fc863e9aab9265365fadeed1e3de",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l4-05": {
+      "sourceHash": "47fe84d5ddf1",
+      "sha256": "e0298ec42cc399f783d43c366dff80360e0585d384ac86aab30910b2d0e0ac31",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l4-06": {
+      "sourceHash": "1bc81923c877",
+      "sha256": "725b9fe5a0c97eed6e46eab6912998034441c1be0c6b83b7c772498397ba0d8d",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l4-07": {
+      "sourceHash": "f2cde32158af",
+      "sha256": "b31072aca134c3dcaa1294785346e9bbf294e208339d5dd58d942ff729b7cb10",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l4-08": {
+      "sourceHash": "d991c4b8467d",
+      "sha256": "f3cb5de74454cdd0ef5fcfee227002eefbb6a77d1513de105114892210777c9a",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l5-01": {
+      "sourceHash": "c883a8b1f7f3",
+      "sha256": "1f72fea13ca11d85ec06d8643af07c74731ffd00263a3eeaaca64b84448372a2",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l5-02": {
+      "sourceHash": "1e11943bb6fe",
+      "sha256": "1693ab16c04e90fac931c8edc00cdc64e4d4db3c5509392e1ad4e975fc78b4e5",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l5-03": {
+      "sourceHash": "f49aa563c847",
+      "sha256": "8757ebd87f38280591bc6bc903991f1592cae125b6f6303aa056201d2857e069",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l5-04": {
+      "sourceHash": "536b5de59e84",
+      "sha256": "11a79aad485edd980101cee813616809840eb00695be8e7432a30e378cf9ce9d",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l5-05": {
+      "sourceHash": "261e5a86f679",
+      "sha256": "6a6df801c3e01429a5ce8dca6a6d4fe8184d80852b5febf1c6e5c27bcc44bf6c",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l5-06": {
+      "sourceHash": "7585036dfaf1",
+      "sha256": "aa1e9ee2e23e61ddb65cb75230fd5ce4ab5b166227cbf7fca5a742927a7d3dfa",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l5-07": {
+      "sourceHash": "cd4b1cef9c09",
+      "sha256": "6fdd768cd398ba82f2c3fd85131c0f14ba5908491bedec635b56ed1c01973b3a",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-l5-08": {
+      "sourceHash": "8ba6d81ef148",
+      "sha256": "f1fecc3552a83a64f39eceb801781f380925a9f15fa4424bed31a8f3e500614f",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    }
+  }
+}
