@@ -1,6 +1,8 @@
-import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=d50bad7f104b';
+import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=45e0aa16c8e9';
 import {courseDocument} from './programming-preview.js?v=f081e75173f4';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
+import {practiceHtml} from './programming-practice-view.js?v=1c0c1d88a257';
+import {mountDetachedEditor} from './programming-detached-editor.js?v=25802fa9640b';
 import {assetUrl} from './asset-versions.js?v=672505cc2a84';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12,23 +14,23 @@ let project=query.get('project');
 try{if(!PROJECT_COURSES[project])project=localStorage.getItem('learning-studio-web40:project');}catch{}
 if(!PROJECT_COURSES[project])project=null;
 const resolve=id=>legacy?previousProgrammingLesson(id):programmingLesson(id,project);
-let lesson=resolve(id),page=Math.max(1,Math.min(5,Number(query.get('page'))||1)),code,lang='html',renderId=0,floating;
+let lesson=resolve(id),page=Math.max(1,Math.min(5,Number(query.get('page'))||1)),code,lang='html',renderId=0,floating,external;
 const storageKey=id=>'learning-studio-web40:r1:'+id+(!legacy&&id.startsWith('web40-project-')&&project?':'+project:'');
 const reflectionKey=id=>storageKey(id)+':reflection';
 const valid=value=>['html','css','js'].every(k=>typeof value?.[k]==='string');
 function readDraft(id){try{const value=JSON.parse(localStorage.getItem(storageKey(id)));return valid(value)?value:null;}catch{return null;}}
-function collect(){if(code)code[lang]=$('codeInput').value;}
+function collect(){if(!code)return;const remote=external?.readCurrent();if(remote){code={...remote};editorCode();}else code[lang]=$('codeInput').value;}
 function saveDraft(){if(!code)return;try{localStorage.setItem(storageKey(lesson.id),JSON.stringify(code));$('draftState').textContent='この回のコードを、このブラウザに下書き保存済み';}catch{$('draftState').textContent='下書き保存を使えません。HTMLをファイルで保存してください。';}}
 function editorCode(){const names={html:'HTML',css:'CSS',js:'JavaScript'};$('codeInput').value=code[lang];$('editorLabel').textContent=names[lang]+'コード';$('codeInput').setAttribute('aria-label',names[lang]+'コード');document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===lang)));}
-async function apply(){
- collect();saveDraft();const token=++renderId,source={...code};$('previewState').textContent='画像とコードを準備中…';
+async function apply(previewSource){
+ collect();saveDraft();const token=++renderId,source=valid(previewSource)?{...previewSource}:{...code};$('previewState').textContent='画像とコードを準備中…';
  try{const html=await courseDocument(source);if(token!==renderId)return;$('ownPreview').onload=()=>{if(token===renderId)$('previewState').textContent='追加した機能を、この画面で確かめましょう。';};$('ownPreview').srcdoc=html;$('editorStatus').textContent='ゲームに反映しました。テキストの手順で試しましょう。';}
  catch(e){if(token===renderId){$('previewState').textContent=e.message+'。再読み込みしてもう一度試してください。';$('editorStatus').textContent='反映できませんでした。下書きは保持しています。';}}
 }
 const codeBlock=text=>'<pre><code>'+esc(text)+'</code></pre>';
 function patches(edits){const names={html:'HTML',css:'CSS',js:'JavaScript'};return edits.map(e=>`<section class="code-patch"><h3>${names[e.tab]}タブ</h3><p>${esc(e.why||'同じ場所を探し、入力前と入力後を見比べます。')}</p><p class="code-label">入力前：ここを探す</p>${codeBlock(e.before)}<p class="code-label">入力するコード（例）</p>${e.after?codeBlock(e.after):'<p>この部分を削除します。外側の囲みは残してください。</p>'}</section>`).join('');}
 function renderPage(){
- const pages=programmingPages(lesson),p=pages[page-1];
+ const pages=programmingPages(lesson,{legacy}),p=pages[page-1];
  $('readingPosition').textContent=`レベル${lesson.level} 第${lesson.number}回 / 8 · ${page} / 5ページ`;$('pageMinutes').textContent=p.minutes;
  $('phaseNavigation').innerHTML=PAGE_PHASES.map((name,i)=>`<span ${page===i+1?'aria-current="step"':''}>${i+1} ${name}</span>`).join('');
  let html=`<aside class="now-task" aria-label="今すること"><strong>今すること｜${PAGE_PHASES[page-1]}</strong><p>${esc(p.now)}</p></aside><h2 tabindex="-1">${esc(p.title)}</h2><p>${esc(p.intro)}</p>`;
@@ -37,14 +39,21 @@ function renderPage(){
  if(page===2)html+=`<section class="code-patch"><h3>エディタで探す場所（まだ入力しません）</h3><p>下と同じ行を探します。書き換えるコードは、次の「作る」ページで示します。</p>${codeBlock(lesson.edits[0].before)}</section>`;
  html+='<ol class="page-tasks">'+p.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
  if(p.edits)html+=patches(p.edits)+'<p>入力前のコードが見つからないときは、すでに変更していないか、前回の自分の書き方と違っていないか確認します。練習コードへ戻す場合は、先に今のHTMLを保存しましょう。</p>';
- if(p.experiment){const e=p.experiment,b=p.debug;html+=`<section class="experiment"><h3>1か所変えて、比べよう</h3><p>${esc(e.predict)}</p><p>変える行（上 → 下）</p>${codeBlock(e.from+'\n↓\n'+(e.to||'（この部分を削除）'))}<details><summary>試した結果と比べる</summary><p>${esc(e.result)}</p></details></section><section class="debug"><h3>不具合を直す練習</h3><p>保存してから、この1か所だけを一時的に変えます。試した後は元へ戻しましょう。</p>${codeBlock(b.from+'\n↓\n'+(b.to||'（この部分を削除）'))}<p><strong>起きる症状：</strong>${esc(b.symptom)}</p><details><summary>原因と直し方のヒント</summary><p>${esc(b.fix)}</p></details></section>`;}
+ if(p.practice)html+=practiceHtml(lesson,code);
+ if(p.experiment){const e=p.experiment,b=p.debug;html+=`<section class="experiment"><h3>さらに、条件を変えて比べよう</h3><p>${esc(e.predict)}</p><p>変える行（上 → 下）</p>${codeBlock(e.from+'\n↓\n'+(e.to||'（この部分を削除）'))}<details><summary>試した結果と比べる</summary><p>${esc(e.result)}</p></details></section><section class="debug"><h3>不具合を直す練習</h3><p>保存してから、この1か所だけを一時的に変えます。試した後は元へ戻しましょう。</p>${codeBlock(b.from+'\n↓\n'+(b.to||'（この部分を削除）'))}<p><strong>起きる症状：</strong>${esc(b.symptom)}</p><details><summary>原因と直し方のヒント</summary><p>${esc(b.fix)}</p></details></section>`;}
  html+=`<section class="self-check"><h3>${page===1?'次へ進む前に':'できたことを確かめよう'}</h3><p>${esc(p.check)}</p></section>`;
  if(page===5){html+=`<section class="reflection"><label for="reflection">自分が書いたコード・試した結果・直したこと<textarea id="reflection" maxlength="6000"></textarea></label><p id="reflectionStatus" role="status"></p><button id="saveReflection" type="button">ふり返りメモを保存</button></section>`;if(lesson.source)html+=`<p><a href="${esc(lesson.source.url)}" target="_blank" rel="noopener noreferrer">${esc(lesson.source.title)}</a></p>`;}
  $('lessonArticle').innerHTML=html;
+ if(p.practice){
+  const noteKey=storageKey(lesson.id)+':practice';
+  try{$('practiceNotes').value=localStorage.getItem(noteKey)||'';}catch{}
+  $('practiceNotes').oninput=()=>{try{localStorage.setItem(noteKey,$('practiceNotes').value);$('practiceNotesStatus').textContent='実習メモをこのブラウザへ保存しました。';}catch{$('practiceNotesStatus').textContent='メモを保存できません。振り返りファイルへ書いて残してください。';}};
+  $('refreshStructure').onclick=()=>{collect();$('structureSource').textContent=code.html;};
+ }
  if(page===5){
   try{$('reflection').value=localStorage.getItem(reflectionKey(lesson.id))||'';}catch{}
   $('reflection').oninput=()=>{try{localStorage.setItem(reflectionKey(lesson.id),$('reflection').value);$('reflectionStatus').textContent='振り返りを、このブラウザに下書き保存しました。';}catch{$('reflectionStatus').textContent='下書きを保存できません。メモをファイルで保存してください。';}};
-  $('saveReflection').onclick=()=>download(`${catalogue.title}\nレベル${lesson.level} 第${lesson.number}回：${lesson.title}${lesson.projectTitle?'（'+lesson.projectTitle+'）':''}\n\n${lesson.question}\n\n${$('reflection').value}`,fileId()+'-reflection.txt','text/plain;charset=utf-8');
+  $('saveReflection').onclick=()=>download(`${catalogue.title}\nレベル${lesson.level} 第${lesson.number}回：${lesson.title}${lesson.projectTitle?'（'+lesson.projectTitle+'）':''}\n\n${lesson.question}\n\n${$('reflection').value}\n\n実習メモ\n${readPracticeNotes()}`,fileId()+'-reflection.txt','text/plain;charset=utf-8');
  }
  $('previousPage').disabled=page===1;$('nextPage').hidden=page===5;
  $('previousPage').textContent=page>1?`← 前のページ（${page-1} / 5）`:'最初のページ';
@@ -59,6 +68,7 @@ function renderPage(){
  updateUrl();
 }
 function updateUrl(){const params=new URLSearchParams({lesson:lesson.id,page:String(page)});if(embedded)params.set('embedded','1');if(legacy)params.set('edition','1');if(!legacy&&lesson.level===5&&project)params.set('project',project);history.replaceState(null,'','?'+params);}
+function readPracticeNotes(){try{return localStorage.getItem(storageKey(lesson.id)+':practice')||'';}catch{return '';}}
 function fileId(){return lesson.id+(!legacy&&lesson.level===5?'-'+project:'');}
 function showPicker(){collect();saveDraft();floating?.hide({focus:false});$('lessonContent').hidden=true;$('projectPicker').hidden=false;$('projectPicker').scrollIntoView({block:'start'});}
 function chooseLesson(next,initial=false){
@@ -75,12 +85,12 @@ function chooseLesson(next,initial=false){
  $('starterNotice').textContent=own?'この回の自分の下書きを開きました。':previous?'前回の自分の作品を引き継ぎました。入力前のコードと見比べながら進めましょう。':'この回の練習用の土台です。今日の機能を自分で書き足します。完成例とは別の画面です。';
  $('courseContext').textContent=catalogue.title+` / レベル${lesson.level} / 第${lesson.number}回`+(lesson.projectTitle?' / '+lesson.projectTitle:'');
  $('lessonTitle').textContent=`第${lesson.number}回｜${lesson.title}`;$('lessonGoal').textContent=lesson.goal;
- $('courseDuration').textContent='コース①全体：40回・40〜60時間 ／ このレベル：8回・8〜12時間 ／ 今回：5ページ・60〜90分';$('prerequisite').textContent='前提：'+lesson.prerequisite;
+ $('courseDuration').textContent='コース①全体：40回・40〜60時間の授業枠 ／ 今回：5ページ・60〜90分の目安（本編＋全体解説＋基本実習＋発展）';$('prerequisite').textContent='前提：'+lesson.prerequisite;
  $('changeProject').hidden=legacy||lesson.level!==5;$('editionNotice').hidden=!legacy;$('editionNotice').textContent='以前の版の教材です。以前のコードを開いています。新しく始める人は、ホームから現在の教材を選びましょう。';
  document.title=`レベル${lesson.level} 第${lesson.number}回｜${lesson.title} | Learning Studio`;
  $('sampleGame').hidden=false;$('sampleGame').open=false;$('sampleFrame').removeAttribute('srcdoc');
  const current=fileId();$('sampleGame').ontoggle=async()=>{if(!$('sampleGame').open||$('sampleFrame').hasAttribute('srcdoc'))return;try{const doc=await courseDocument({...lesson.solution});if(current===fileId())$('sampleFrame').srcdoc=doc;}catch{$('previewState').textContent='完成例を読み込めませんでした。下書きは保持しています。';}};
- editorCode();renderPage();apply();floating?.hide({focus:false});if(!initial)window.scrollTo(0,0);
+ editorCode();renderPage();apply();floating?.hide({focus:false});external?.sync();if(!initial)window.scrollTo(0,0);
 }
 function download(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 function turnPage(direction){if(page+direction<1||page+direction>5)return;collect();saveDraft();page+=direction;renderPage();$('lessonArticle').querySelector('h2').focus({preventScroll:true});$('lessonArticle').scrollIntoView({block:'start'});}
@@ -102,6 +112,8 @@ function init(){
  $('downloadHtml').onclick=async()=>{collect();saveDraft();try{download(await courseDocument({...code}),fileId()+'.html','text/html;charset=utf-8');$('editorStatus').textContent='画像付きHTMLを保存しました。別の画面で開いて確かめましょう。';}catch{$('editorStatus').textContent='保存できませんでした。下書きは保持しています。';}};
  $('resetStarter').onclick=()=>{if(!confirm('この回の下書きを練習コードへ戻しますか？ 残したい作品は先にHTMLで保存してください。前の回の下書きは変わりません。'))return;code={...lesson.starter};editorCode();apply();};
  window.addEventListener('message',e=>{const frame=[$('ownPreview'),$('sampleFrame')].find(f=>e.source===f.contentWindow);if(!frame||e.origin!=='null'||!['course-preview-height','picture-game-height'].includes(e.data?.type))return;const height=Number(e.data.height);if(Number.isFinite(height))frame.style.height=Math.max(300,Math.min(1800,height))+'px';});
- floating=mountFloatingEditor({container:$('app'),windowEl:$('courseEditor'),openButton:$('openEditor'),header:$('courseHeader'),buttonLabels:{show:'💻 エディタを表示',open:'💻 エディタを開く'}});floating.hide({focus:false});chooseLesson(lesson,true);
+ floating=mountFloatingEditor({container:$('app'),windowEl:$('courseEditor'),openButton:$('openInlineEditor'),header:$('courseHeader'),buttonLabels:{show:'画面内のエディタを表示',open:'画面内で開く'}});floating.hide({focus:false});
+ external=mountDetachedEditor({openButton:$('openEditor'),inlineButton:$('openInlineEditor'),getState:()=>code?{id:lesson.id,project:(!legacy&&lesson.level===5?project:''),legacy,key:storageKey(lesson.id),inlineActive:!$('courseEditor').hidden,code:{...code}}:null,onCode:value=>{code={...value};editorCode();},onApply:apply,onOpen:()=>floating.hide({focus:false}),onStatus:message=>{$('externalEditorState').textContent=message;}});
+ chooseLesson(lesson,true);
 }
 init();
