@@ -1,7 +1,7 @@
 import {WEB_VISUALS} from './web-visual-data.js?v=75b0ec66910e';
-import {assetUrl} from './asset-versions.js?v=710c415f516a';
-import {foundationLesson} from './web-course.js?v=aa714a3f118a';
-import {mountFloatingEditor} from './floating-editor.js?v=5b7434c51c8f';
+import {assetUrl} from './asset-versions.js?v=672505cc2a84';
+import {foundationLesson} from './web-course.js?v=2999879e14c1';
+import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
 import {mountPageNavigation} from './page-navigation.js?v=067885ce2b97';
 import {guidePageHtml} from './web-course-guide.js?v=946d2e956ac4';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

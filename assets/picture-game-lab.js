@@ -1,8 +1,8 @@
 import {PICTURE_LEVEL1,pictureLesson,levelOnePages} from './picture-level1-course.js?v=fa1be050978f';
 import {PREVIOUS_PICTURE_ENGINE,PREVIOUS_PICTURE_CSS,PREVIOUS_PICTURE_HTML} from './picture-game-legacy.js?v=49e53c551e6a';
 import {GAMES,starterFor,runPictureGame} from './picture-game-source.js?v=7f68cf4dc20f';
-import {mountFloatingEditor} from './floating-editor.js?v=5b7434c51c8f';
-import {assetUrl} from './asset-versions.js?v=710c415f516a';
+import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
+import {assetUrl} from './asset-versions.js?v=672505cc2a84';
 
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const query=new URLSearchParams(location.search);

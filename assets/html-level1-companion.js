@@ -1,13 +1,13 @@
-import {assetUrl} from './asset-versions.js?v=710c415f516a';
+import {assetUrl} from './asset-versions.js?v=672505cc2a84';
 import {pageKey,requiredTask,pageRequirementsMet,learningState,unlockedThrough,pageStatus,mergeHistory} from './html-level1-progress.js?v=6870227eeca4';
-import {mountFloatingEditor} from './floating-editor.js?v=5b7434c51c8f';
+import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
 import {mountPageNavigation} from './page-navigation.js?v=067885ce2b97';
 import {doc,getDoc,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 import {DEFAULT_WORKBOOK} from './workbook-defaults.js?v=95ab371178ef';
 import {validateWorkbook,questionKey} from './workbook-model.js?v=1fbf7052033a';
-import {mountWorkbookEditor} from './workbook-editor.js?v=bad05db990be';
-import {renderDocumentPage,downloadWorkbookPdf} from './workbook-pdf.js?v=4d1639b6b05d';
+import {mountWorkbookEditor} from './workbook-editor.js?v=9a4c90735f03';
+import {renderDocumentPage,downloadWorkbookPdf} from './workbook-pdf.js?v=1d27d24cd6ed';
 
 const escapeHtml = s => String(s??'').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const pad = n => String(n).padStart(2,'0');
