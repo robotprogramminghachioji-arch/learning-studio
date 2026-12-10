@@ -5,17 +5,17 @@ export const WEB_COURSE={
   "levels": [
     {
       "level": 1,
-      "title": "はじめてのWebページとゲーム",
-      "goal": "HTMLの基本と保存を学び、目標とやり直しのある星集めを作る。",
+      "title": "画像ゲームを改造してWeb制作を始める",
+      "goal": "画像ゲームで遊び、HTML・画像・CSS・JavaScriptの設定を少しずつ変えて、自分の作品を保存・発表する。",
       "prerequisite": "初めてコードを書く人",
-      "project": "星集めゲームと自己紹介ページ",
+      "project": "画像ゲームを改造したオリジナル作品と、テスト・改善の記録",
       "duration": "6〜9時間"
     },
     {
       "level": 2,
       "title": "CSSでゲーム画面を作る",
       "goal": "色・余白・配置・状態の見た目・スマホ対応を学ぶ。",
-      "prerequisite": "LEVEL1のHTMLと保存",
+      "prerequisite": "レベル1のHTML・画像・CSS・JavaScript設定の変更と、HTMLファイルの保存",
       "project": "スマホでも遊べる宝探しゲーム",
       "duration": "6〜9時間"
     },
@@ -48,14 +48,14 @@ export const WEB_COURSE={
     {
       "number": "①",
       "title": "ゲームで学ぶWeb制作の基礎",
-      "status": "教材あり",
+      "status": "レベル1：新しい画像教材 / レベル2〜5：登録教材",
       "audience": "初めてWeb制作を学ぶ人",
-      "outcome": "HTML・CSS・JavaScriptで、ゲームと紹介サイトを作り、PC・スマホで確かめて公開できる。",
+      "outcome": "完成ゲームの改造から始め、HTML・CSS・JavaScriptの基礎を学ぶ。レベル2〜5では画面やルールを作り、オリジナルゲームと作品紹介サイトを仕上げる。",
       "levels": [
         {
           "level": 1,
-          "title": "はじめてのWebページとゲーム",
-          "content": "星集めゲームと自己紹介ページ"
+          "title": "画像ゲームを改造してWeb制作を始める",
+          "content": "おやつキャッチ・モンスターかくれんぼ・恐竜たまごレスキュー・宇宙ねこ迷路で学ぶ。HTMLの文章→画像→CSSの色→JavaScriptの時間→オリジナル作品→テストと発表の全6回。"
         },
         {
           "level": 2,
@@ -83,7 +83,7 @@ export const WEB_COURSE={
       "number": "②",
       "title": "実用的なWebアプリ開発",
       "status": "今後の学習予定",
-      "audience": "コース①修了者",
+      "audience": "Web開発コース①を修了した人",
       "outcome": "画面・外部データ・ログイン・サーバーを組み合わせ、小規模なWebサービスを作る。",
       "levels": [
         {
@@ -117,7 +117,7 @@ export const WEB_COURSE={
       "number": "③",
       "title": "開発者としての実践",
       "status": "今後の学習予定",
-      "audience": "コース②修了者",
+      "audience": "Web開発コース②を修了した人",
       "outcome": "要件整理・安全性・チーム開発・公開後の運用を学び、実際の利用者と改善を続ける。",
       "levels": [
         {

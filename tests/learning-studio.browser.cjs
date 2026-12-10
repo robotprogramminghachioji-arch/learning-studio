@@ -988,13 +988,19 @@ for(const mobile of [false,true])test(`All 30 foundations samples run, play and 
 for(const mobile of [false,true])test(`Roadmap explains three courses of five levels and labels planned content (${mobile?'mobile':'desktop'})`,async t=>{
  const page=await openStudio(t,{role:'teacher',mobile,startAtHome:true});
  await page.locator('[data-web-roadmap]').click();assert.equal(await page.locator('.web-roadmap-course').count(),3);
- assert.equal(await page.locator('.web-roadmap-levels li').count(),15);assert.equal(await page.locator('[data-web-level]').count(),5);
+ assert.equal(await page.locator('.web-roadmap-levels>li').count(),15);assert.equal(await page.locator('[data-web-level]').count(),5);
  assert.ok((await page.locator('.web-roadmap-intro').textContent()).includes('全30教材'));
+ assert.equal(await page.locator('.web-roadmap-intro h1').textContent(),'Web開発コース①〜③');
+ assert.equal(await page.locator('.picture-roadmap-lessons>li').count(),6);
+ assert.match(await page.locator('#web-course-1').textContent(),/おやつキャッチ/);
+ assert.match(await page.locator('#web-course-1').textContent(),/モンスター/);
+ assert.ok(!(await page.locator('#web-course-1').textContent()).includes('星集めゲームと自己紹介'));
  assert.equal(await page.locator('.web-roadmap-course').nth(1).getByText('今後の学習予定',{exact:true}).count(),1);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.screenshot({path:`/tmp/web-course-roadmap-${mobile?'mobile':'desktop'}.png`});
  for(let level=1;level<=5;level++){
   await page.locator(`[data-web-level="${level}"]`).click();assert.equal(await page.locator('[data-id^="web1-"]').count(),6);
+  if(level===1)await page.locator('.web-course-reference summary').click();
   await page.locator('[data-web-roadmap]').click();
  }
 });
@@ -1675,13 +1681,15 @@ for(const mobile of [false,true])test(`Picture games return to the same lesson, 
 
 for(const mobile of [false,true])test(`New level one has six dedicated lessons and collapsed legacy materials (${mobile?'mobile':'desktop'})`,async t=>{
  const page=await openStudio(t,{role:'teacher',startAtHome:true,mobile});
- await page.locator('[data-course=web][data-level="1"]').click();
+ assert.equal(await page.locator('.course').filter({has:page.locator('[data-web-start]')}).locator('h3').textContent(),'Web開発コース①〜③');
+ await page.locator('[data-web-start]').click();
  assert.match(await page.locator('.picture-level-one>h1').textContent(),/Web開発コース①.*レベル1/);
  assert.equal(await page.locator('.picture-lesson-card').count(),6);
  await page.screenshot({path:`/tmp/web-level1-index-${mobile?'phone':'pc'}.png`,fullPage:true});
  assert.equal(await page.locator('#legacyWebLevel1').evaluate(el=>el.open),false);
  assert.equal(await page.locator('#legacyWebLevel1 [data-id]').first().isVisible(),false);
- await page.locator('.picture-lesson-card').first().click();
+ assert.match(await page.locator('.picture-course-start').textContent(),/次のページ/);
+ await page.locator('.picture-course-start [data-picture-lesson]').click();
  const lab=page.frameLocator('.picture-games-dialog>iframe');
  await lab.frameLocator('#gameFrame').locator('#start:not([disabled])').waitFor();
  for(let unit=1;unit<=6;unit++){
@@ -1692,11 +1700,17 @@ for(const mobile of [false,true])test(`New level one has six dedicated lessons a
    assert.ok(await lab.locator('#guidePage ol li').count()>=4);
    const text=await lab.locator('#guidePage').textContent();
    assert.ok(!text.includes('星を集めるボタン'));assert.ok(!text.includes('元の教材の課題'));
-   assert.ok((await lab.locator('.guide-check').textContent()).length>25);
+   assert.match(await lab.locator('.guide-check strong').textContent(),/考えて説明しよう/);
+   assert.ok(!(await lab.locator('.guide-check').textContent()).includes('あそぶ」で開始できた'));
+   assert.equal(await lab.locator('#nextLesson').isVisible(),p===5);
+   assert.equal(await lab.locator('html').evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   if(p>1)assert.equal(await lab.locator('#guidePage h3').evaluate(el=>document.activeElement===el),true);
+   if(p<5)assert.match(await lab.locator('#guideNext').textContent(),new RegExp('次のページ.*'+(p+1)+' / 5'));
+   if(unit===1&&p===2){assert.match(text,/id（アイディー）/);assert.match(text,/名札/);assert.match(text,/属性/);assert.match(text,/同じidの名札を2つ/);}
    if(p<5)await lab.locator('#guideNext').click();
   }
   await lab.locator('#lessonReflection').fill('第'+unit+'回で変更したコードと確認結果のメモ');
-  if(unit<6)await lab.locator('#nextLesson').click();
+  if(unit<6){assert.equal(await lab.locator('#nextLesson').textContent(),'第'+(unit+1)+'回の学習を始める');await lab.locator('#nextLesson').click();}
  }
  assert.equal(await lab.locator('#nextLesson').isEnabled(),false);
  await lab.locator('#previousLesson').click();await lab.locator('#guideNext').click();

@@ -1,9 +1,9 @@
-import {PICTURE_LEVEL1} from './picture-level1-course.js?v=4b3f5462a8eb';
+import {PICTURE_LEVEL1} from './picture-level1-course.js?v=fa1be050978f';
 import {openPictureGames} from './picture-game-launcher.js?v=f16a3a0c314c';
 import {ROBLOX_COURSE,robloxLesson,robloxLessonData,withRobloxTemplates,refreshRobloxText,robloxLevelIntro,robloxLessonIntro} from './roblox-course.js?v=8ec62522c66b';
 import {mountRobloxReader} from './roblox-reader.js?v=16a59d5edd6e';
-import {mountIllustratedWebCourse} from './illustrated-web-course.js?v=5f89e0e8b909';
-import {WEB_COURSE,foundationLesson,courseLessonData,withCourseTemplates,refreshCourseText,roadmapHtml,levelIntro,lessonIntro,pictureLevelOneHtml} from './web-course.js?v=e2a181b84601';
+import {mountIllustratedWebCourse} from './illustrated-web-course.js?v=a4dab627d2b5';
+import {WEB_COURSE,foundationLesson,courseLessonData,withCourseTemplates,refreshCourseText,roadmapHtml,levelIntro,lessonIntro,pictureLevelOneHtml} from './web-course.js?v=f61d42462f4c';
 import {mountFinalAssessment} from './final-assessment.js?v=7265478edfa1';
 import {initializeHeader} from './page-navigation.js?v=067885ce2b97';
 import {mountWebWorkspace} from './web-workspace.js?v=44846a9cdd83';
@@ -12,7 +12,7 @@ import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updatePassword} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,getDoc,getDocs,collection,query,where,setDoc,updateDoc,addDoc,deleteDoc,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const cfg=window.LEARNING_STUDIO_FIREBASE||{},appEl=document.getElementById('app'),userbar=document.getElementById('userbar');
-const courses={scratch:'Scratch',python:'Python',minecraft:'Minecraft Education',roblox:'Roblox Studio',robot:'ロボット・電子工作',ai:'AIリテラシー',web:'Web開発コース①：ゲームで学ぶWeb制作の基礎'};
+const courses={scratch:'Scratch',python:'Python',minecraft:'Minecraft Education',roblox:'Roblox Studio',robot:'ロボット・電子工作',ai:'AIリテラシー',web:'Web開発コース①〜③'};
 const icons={scratch:'🧩',python:'🐍',minecraft:'⛏️',roblox:'🎮',robot:'🤖',ai:'🧠',web:'🌐'};
 const tools={scratch:'https://scratch.mit.edu/projects/editor/',python:'https://www.python.org/',minecraft:'https://education.minecraft.net/',roblox:'https://create.roblox.com/docs/studio',robot:'https://www.makeblock.com/',ai:'https://www.soumu.go.jp/',web:'https://developer.mozilla.org/ja/docs/Learn_web_development'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -159,6 +159,7 @@ function wireNav(){
  appEl.querySelector('[data-course-practice]')?.addEventListener('click',()=>{const book=document.getElementById('webVisualWorkbook');if(book)book.dispatchEvent(new Event('course-open-editor'));else document.getElementById('webWorkspace')?.scrollIntoView({block:'start'});});
  appEl.querySelector('[data-course-check]')?.addEventListener('click',()=>{const book=document.getElementById('webVisualWorkbook');if(book)book.dispatchEvent(new Event('course-show-check'));else document.getElementById('lsFinalSubmission')?.scrollIntoView({block:'start'});});
  appEl.querySelectorAll('[data-web-roadmap]').forEach(b=>b.onclick=()=>moveTo({kind:'web-roadmap'}));
+ appEl.querySelectorAll('[data-web-start]').forEach(b=>b.onclick=()=>moveTo({kind:'level',course:'web',level:1}));
  appEl.querySelectorAll('[data-web-level]').forEach(b=>b.onclick=()=>moveTo({kind:'level',course:'web',level:Number(b.dataset.webLevel)}));
  appEl.querySelectorAll('[data-open-lesson]').forEach(b=>b.onclick=()=>moveTo({kind:'lesson',lessonId:b.dataset.openLesson,workbookPage:1,focusWorkbook:true}));
  document.getElementById('home').onclick=()=>moveTo({kind:'home'});
@@ -171,7 +172,7 @@ function wireNav(){
  document.getElementById('lsPageTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 }
 function render(){if(view==='web-roadmap')return webRoadmapScreen();if(view==='manage'&&!teacher)view='home';if(view==='manage')return manage();if(view==='lesson'&&selected)return lessonScreen(selected);home()}
-function home(){let h=`${nav()}<section class="panel"><h1>${teacher?'教材プレビュー':'こんにちは、'+esc(student.displayName)+'さん！'}</h1><p class="muted">教材を読む → 実際に練習する → テストを提出する</p></section><div class="grid">`;for(let [key,name] of Object.entries(courses)){if(!teacher&&!student.allowedCourses.includes(key))continue;h+=`<article class="course"><div class="icon">${icons[key]}</div><h3>${name}</h3><p class="muted tiny">${key==='web'?'HTML・CSS・JavaScriptをゲームで学ぶ':'レベル1〜5'}</p>${key==='web'?'<button type="button" class="small" data-picture-game="catch">自由に画像ゲームで遊ぶ</button><button class="ghost small web-roadmap-link" data-web-roadmap>コース①〜③の構成を見る</button>':''}<div class="level-grid">`;for(let lv=1;lv<=5;lv++){let count=key==='web'&&lv===1?PICTURE_LEVEL1.lessons.length:lessons.filter(l=>l.course===key&&Number(l.level)===lv).length;h+=`<button data-course="${key}" data-level="${lv}" ${count?'':'disabled'}>Lv.${lv}</button>`}h+='</div></article>'}h+='</div>';appEl.innerHTML=h;wireNav();appEl.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>moveTo({kind:'level',course:b.dataset.course,level:Number(b.dataset.level)}))}
+function home(){let h=`${nav()}<section class="panel"><h1>${teacher?'教材プレビュー':'こんにちは、'+esc(student.displayName)+'さん！'}</h1><p class="muted">教材を読む → 実際に練習する → テストを提出する</p></section><div class="grid">`;for(let [key,name] of Object.entries(courses)){if(!teacher&&!student.allowedCourses.includes(key))continue;h+=`<article class="course"><div class="icon">${icons[key]}</div><h3>${name}</h3><p class="muted tiny">${key==='web'?'①ゲームで学ぶ基礎 → ②実用アプリ → ③開発の実践':'レベル1〜5'}</p>${key==='web'?'<div class="web-home-start"><strong>初めての人はここから</strong><button type="button" data-web-start>①のレベル1から始める</button></div><button class="ghost small web-roadmap-link" data-web-roadmap>Web開発コース①〜③を見る</button><p class="tiny">Web開発コース①のレベルを選ぶ</p>':''}<div class="level-grid">`;for(let lv=1;lv<=5;lv++){let count=key==='web'&&lv===1?PICTURE_LEVEL1.lessons.length:lessons.filter(l=>l.course===key&&Number(l.level)===lv).length;h+=`<button data-course="${key}" data-level="${lv}" ${count?'':'disabled'}>Lv.${lv}</button>`}h+='</div>'+(key==='web'?'<button type="button" class="ghost small web-free-play" data-picture-game="catch">自由練習：画像ゲームで遊ぶ</button>':'')+'</article>'}h+='</div>';appEl.innerHTML=h;wireNav();appEl.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>moveTo({kind:'level',course:b.dataset.course,level:Number(b.dataset.level)}))}
 function webRoadmapScreen(){if(!teacher&&!student?.allowedCourses.includes('web')){view='home';return home();}appEl.innerHTML=nav()+roadmapHtml();wireNav();}
 function levelScreen(course,level){
  const arr=lessons.filter(x=>x.course===course&&Number(x.level)===level).sort((a,b)=>(a.order||0)-(b.order||0));
@@ -183,7 +184,7 @@ function levelScreen(course,level){
   appEl.innerHTML=nav()+pictureLevelOneHtml(tiles(arr));wireNav();appEl.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>moveTo({kind:'lesson',lessonId:b.dataset.id}));return;
  }
  const content=course==='web'||isRoblox?`${primary.length?'<h2>'+(isRoblox?'画像・動画付きのLEVEL1教材':'コース①の教材')+'</h2><div class="lesson-list">'+tiles(primary)+'</div>':'<p class="notice">'+(isRoblox?'Roblox LEVEL1':'コース①')+'の教材は先生の確認後に公開されます。</p>'}${other.length?'<details class="web-legacy-lessons" open><summary>以前の教材・補助教材（'+other.length+'件）</summary><div class="lesson-list">'+tiles(other)+'</div></details>':''}`:`<div class="lesson-list">${tiles(arr)}</div>`;
- appEl.innerHTML=`${nav()}<section class="panel"><h1>${esc(courses[course])} / レベル${level}</h1>${course==='web'?levelIntro(level)+'<button class="ghost" data-web-roadmap>コース①〜③の構成を見る</button>':isRoblox?robloxLevelIntro():''}<p>学習する教材を選んでください。</p>${content}</section>`;
+ appEl.innerHTML=`${nav()}<section class="panel"><h1>${esc(course==='web'?WEB_COURSE.title:courses[course])} / レベル${level}</h1>${course==='web'?levelIntro(level)+'<button class="ghost" data-web-roadmap>Web開発コース①〜③を見る</button>':isRoblox?robloxLevelIntro():''}<p>学習する教材を選んでください。</p>${content}</section>`;
  wireNav();appEl.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>moveTo({kind:'lesson',lessonId:b.dataset.id}));
 }
 function lessonScreen(l){
