@@ -1,5 +1,5 @@
 // Keep the editor mounted while moving, resizing or hiding its window.
-export function mountFloatingEditor({container, windowEl, openButton, header=document.getElementById('lsHeader')}) {
+export function mountFloatingEditor({container, windowEl, openButton, header=document.getElementById('lsHeader'), buttonLabels={}}) {
   const titlebar=windowEl.querySelector('[data-window-move]');
   const resizeHandle=windowEl.querySelector('[data-window-resize]');
   const minimize=windowEl.querySelector('[data-window-minimize]');
@@ -34,12 +34,12 @@ export function mountFloatingEditor({container, windowEl, openButton, header=doc
   }
   function show() {
     windowEl.hidden=false;openButton.setAttribute('aria-expanded','true');
-    openButton.textContent='💻 エディターを表示';
+    openButton.textContent=buttonLabels.show||'💻 エディターを表示';
     place();titlebar.focus({preventScroll:true});
   }
-  function hide() {
+  function hide(options={}) {
     windowEl.hidden=true;openButton.setAttribute('aria-expanded','false');
-    openButton.textContent='💻 エディターを開く';openButton.focus({preventScroll:true});
+    openButton.textContent=buttonLabels.open||'💻 エディターを開く';if(options.focus!==false)openButton.focus({preventScroll:true});
   }
   function finishGesture() {
     if(!gesture)return;

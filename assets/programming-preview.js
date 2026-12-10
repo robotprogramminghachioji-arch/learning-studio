@@ -1,4 +1,4 @@
-import {assetUrl} from './asset-versions.js?v=710c415f516a';
+import {assetUrl} from './asset-versions.js?v=672505cc2a84';
 let imagePromise;
 export async function courseDocument(source){
  if(!imagePromise){imagePromise=Promise.all(['sprites','park','forest'].map(async name=>{

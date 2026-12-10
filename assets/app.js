@@ -1,14 +1,14 @@
-import {PROGRAMMING_COURSE} from './programming-course.js?v=1d5f851b236d';
+import {PROGRAMMING_COURSE} from './programming-course.js?v=d50bad7f104b';
 import {PICTURE_LEVEL1} from './picture-level1-course.js?v=fa1be050978f';
-import {openPictureGames} from './picture-game-launcher.js?v=5d587dc2fe84';
+import {openPictureGames} from './picture-game-launcher.js?v=7ea84798edd2';
 import {ROBLOX_COURSE,robloxLesson,robloxLessonData,withRobloxTemplates,refreshRobloxText,robloxLevelIntro,robloxLessonIntro} from './roblox-course.js?v=8ec62522c66b';
-import {mountRobloxReader} from './roblox-reader.js?v=b2fae341e778';
-import {mountIllustratedWebCourse} from './illustrated-web-course.js?v=9e8cc680bdf5';
-import {WEB_COURSE,foundationLesson,courseLessonData,withCourseTemplates,refreshCourseText,roadmapHtml,levelIntro,lessonIntro,programmingLevelHtml} from './web-course.js?v=aa714a3f118a';
+import {mountRobloxReader} from './roblox-reader.js?v=cd3f8c808ba1';
+import {mountIllustratedWebCourse} from './illustrated-web-course.js?v=a4e6ad6282e6';
+import {WEB_COURSE,foundationLesson,courseLessonData,withCourseTemplates,refreshCourseText,roadmapHtml,levelIntro,lessonIntro,programmingLevelHtml} from './web-course.js?v=2999879e14c1';
 import {mountFinalAssessment} from './final-assessment.js?v=7265478edfa1';
 import {initializeHeader} from './page-navigation.js?v=067885ce2b97';
 import {mountWebWorkspace} from './web-workspace.js?v=44846a9cdd83';
-import {mountHtmlLevel1Companion} from './html-level1-companion.js?v=8d38f367ef3d';
+import {mountHtmlLevel1Companion} from './html-level1-companion.js?v=02d2cde75916';
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updatePassword} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,getDoc,getDocs,collection,query,where,setDoc,updateDoc,addDoc,deleteDoc,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
@@ -155,7 +155,7 @@ function noProfile(){userbar.innerHTML='<button id="logout" class="ghost small">
 function login(){appEl.innerHTML=`<section class="panel auth"><h1>Learning Studioにログイン</h1><form id="login"><label>区分<select name="kind"><option value="student">生徒</option><option value="teacher">先生</option></select></label><label>生徒ID（先生はメールアドレス）<input name="identifier" required autocomplete="username"></label><label>パスワード<input type="password" name="password" required autocomplete="current-password"></label><button>ログイン</button></form><div id="notice"></div></section>`;document.getElementById('login').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),id=String(f.get('identifier')).trim().toLowerCase(),email=id,out=document.getElementById('notice');out.textContent='確認中…';try{if(f.get('kind')==='student'){if(!sidOK(id))throw Error('ID形式が違います');let lookup=await getDoc(doc(db,'login_lookup',await hashId(id)));if(!lookup.exists())throw Error('認証できません');email=lookup.data().email;localStorage.setItem('ls_student_id',id)}else localStorage.removeItem('ls_student_id');await signInWithEmailAndPassword(auth,email,String(f.get('password')))}catch(err){out.innerHTML=msg('ログインエラー: '+(err.code || 'unknown'),true)}}}
 function nav(){return `<div class="tabs ls-main-nav"><button class="ghost" id="home">🏠 ホーム</button>${teacher?'<button class="ghost" id="manage">🧑‍🏫 先生用管理</button>':''}${teacher||student?.allowedCourses.includes('web')?'<button class="ghost" type="button" data-programming-lesson="web40-l1-01">Web制作の第1回</button>':''}<button class="ghost" id="password">🔐 パスワード変更</button></div><div class="ls-page-controls"><button class="ghost" type="button" id="lsPageBack" ${currentScreen.kind==='home'&&screenHistory.length===0?'hidden':''}>← 前の画面に戻る</button><button class="ghost" type="button" id="lsPageTop">↑ ページ上部へ</button></div>`}
 function wireNav(){
- appEl.querySelectorAll('[data-programming-lesson]').forEach(b=>b.onclick=()=>openPictureGames('catch',b.dataset.programmingLesson,()=>moveTo({kind:'home'}),'course.html'));
+ appEl.querySelectorAll('[data-programming-lesson]').forEach(b=>b.onclick=()=>openPictureGames('catch',b.dataset.programmingLesson,()=>moveTo({kind:'home'}),'course.html',{edition:b.dataset.edition}));
  appEl.querySelectorAll('[data-picture-lesson]').forEach(b=>b.onclick=()=>openPictureGames('catch',b.dataset.pictureLesson,()=>moveTo({kind:'home'})));
  appEl.querySelector('[data-course-practice]')?.addEventListener('click',()=>{const book=document.getElementById('webVisualWorkbook');if(book)book.dispatchEvent(new Event('course-open-editor'));else document.getElementById('webWorkspace')?.scrollIntoView({block:'start'});});
  appEl.querySelector('[data-course-check]')?.addEventListener('click',()=>{const book=document.getElementById('webVisualWorkbook');if(book)book.dispatchEvent(new Event('course-show-check'));else document.getElementById('lsFinalSubmission')?.scrollIntoView({block:'start'});});

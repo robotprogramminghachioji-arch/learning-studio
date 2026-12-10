@@ -993,7 +993,7 @@ for(const mobile of [false,true])test(`Roadmap explains three courses of five le
  assert.equal(await page.locator('.web-roadmap-intro h1').textContent(),'Web開発コース①〜③');
  assert.equal(await page.locator('.programming-roadmap-lessons>li').count(),40);
  assert.match(await page.locator('#web-course-1').textContent(),/おやつ集め/);
- assert.match(await page.locator('#web-course-1').textContent(),/カードゲーム/);
+ for(const name of ['モンスターかくれんぼ','恐竜たまごレスキュー','宇宙ねこ迷路','おやつキャッチ'])assert.ok((await page.locator('#web-course-1').textContent()).includes(name));
  assert.ok(!(await page.locator('#web-course-1').textContent()).includes('星集めゲームと自己紹介'));
  assert.equal(await page.locator('.web-roadmap-course').nth(1).getByText('今後の学習予定',{exact:true}).count(),1);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -1668,7 +1668,7 @@ for(const mobile of [false,true])test(`Picture games return to the same lesson, 
  await page.waitForTimeout(3600);const writes=await page.evaluate(()=>window.__firebase.writes.length);
  await page.locator('[data-programming-lesson=web40-l1-01]').click();
  const lab=page.frameLocator('.picture-games-dialog>iframe');
- await lab.locator('#lessonTitle').filter({hasText:'完成ゲーム'}).waitFor();
+ await lab.locator('#lessonTitle').filter({hasText:'完成例'}).waitFor();
  await lab.frameLocator('#ownPreview').locator('main').waitFor();
  await page.locator('.picture-games-close').click();await page.locator('.picture-games-dialog').waitFor({state:'detached'});
  assert.equal(await page.locator('.picture-games-dialog').count(),0);
@@ -1698,9 +1698,11 @@ for(const mobile of [false,true])test(`Forty-lesson course has eight cards per l
  await reader.frameLocator('#ownPreview').locator('main').waitFor();
  assert.match(await reader.locator('#courseDuration').textContent(),/40回・40〜60時間/);
  assert.equal(await reader.locator('#nextUnit').isVisible(),false);
+ assert.equal(await reader.locator('#returnToLesson').isVisible(),false);
+ assert.equal(await page.locator('.picture-games-close').count(),1);
  for(let i=0;i<4;i++)await reader.locator('#nextPage').click();
  assert.equal(await reader.locator('#nextUnit').isVisible(),true);
- assert.match(await reader.locator('#nextUnit').textContent(),/第2回の学習/);
+ assert.match(await reader.locator('#nextUnit').textContent(),/第2回を始める/);
  await reader.locator('#brandHome').click();await page.locator('.picture-games-dialog').waitFor({state:'detached'});
  assert.equal(await page.locator('.course').count(),7);
 });

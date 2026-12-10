@@ -1,4 +1,4 @@
-import {PROGRAMMING_COURSE} from '../assets/programming-course.js';
+import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,allProgrammingVariants} from '../assets/programming-course.js';
 import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
@@ -28,10 +28,19 @@ function imageDimensions(bytes){
 const outputs=new Map(),completed=new Map();
 const versions={};
 const programmingManifest=JSON.parse(await readFile(path.join(root,'assets/programming-media/manifest.json'),'utf8'));
-for(const lesson of PROGRAMMING_COURSE.lessons){
-  const meta=programmingManifest.lessons[lesson.id],file=path.join(root,'assets/programming-media',lesson.id+'.webp');
-  if(!meta||meta.sourceHash!==hash(JSON.stringify(lesson.solution))||meta.sha256!==createHash('sha256').update(await readFile(file)).digest('hex'))throw Error('Programming preview needs regeneration: '+lesson.id+'. Run node scripts/generate-programming-previews.mjs');
+async function checkProgrammingImages(lessons,manifest){
+ for(const lesson of lessons){
+  const id=lesson.mediaId||lesson.id,meta=manifest.lessons[id],file=path.join(root,'assets/programming-media',id+'.webp');
+  if(!meta||meta.sourceHash!==hash(JSON.stringify(lesson.solution))||meta.sha256!==createHash('sha256').update(await readFile(file)).digest('hex'))throw Error('Programming preview needs regeneration: '+id);
+ }
 }
+await checkProgrammingImages(allProgrammingVariants(),programmingManifest);
+await checkProgrammingImages(PREVIOUS_PROGRAMMING_COURSE.lessons,JSON.parse(await readFile(path.join(root,'assets/programming-media/manifest-v1.json'),'utf8')));
+for(const lesson of PROGRAMMING_COURSE.lessons){
+ const meta=programmingManifest.thumbnails?.[lesson.id],file=path.join(root,'assets/programming-media','thumb-'+lesson.id+'.webp');
+ if(!meta||meta.sourceHash!==hash(JSON.stringify(lesson.solution))||meta.sha256!==createHash('sha256').update(await readFile(file)).digest('hex'))throw Error('Programming thumbnail needs regeneration: '+lesson.id);
+}
+
 
 const modelSource=await readFile(path.join(root,'assets/workbook-model.js'),'utf8');
 const {validateWorkbook,prepareRevision}=await import('data:text/javascript;base64,'+Buffer.from(modelSource).toString('base64'));
