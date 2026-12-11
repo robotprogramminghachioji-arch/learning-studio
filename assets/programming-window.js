@@ -1,5 +1,5 @@
-import {programmingLesson,previousProgrammingLesson} from './programming-course.js?v=8394f173750b';
-import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=584155e9aad7';
+import {programmingLesson,previousProgrammingLesson} from './programming-course.js?v=75536c9d4f65';
+import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=093c07af7da9';
 import {courseDocument} from './programming-preview.js?v=4c0546d99947';
 import {validCode,copyCode,draftKey,readCode,writeCode,EDITOR_PROTOCOL} from './programming-editor-session.js?v=6b77791ca002';
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search),session=query.get('session');

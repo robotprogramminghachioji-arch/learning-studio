@@ -205,7 +205,7 @@ test('guidance separates introduction, current capabilities, instructions and st
  assert.equal(await page.locator('#draftDetails').isVisible(),false);
  await page.locator('#nextPage').click();assert.match(await page.locator('#previewGuide').textContent(),/まだ書き換えません/);
  await page.locator('#draftDetails summary').click();assert.match(await page.locator('#starterNotice').textContent(),/保存されていた/);
- await page.locator('#nextPage').click();assert.equal(await page.locator('.verification li').count(),2);
+ await page.locator('#nextPage').click();assert.equal(await page.locator('.verification li').count(),2);assert.match(await page.locator('.verification').textContent(),/自分で入力した作品名/);assert.doesNotMatch(await page.locator('.verification').textContent(),/完成例の作品名|3ページ目の入力後/);
  await editTask(page,l);assert.match(await frame.locator('main').textContent(),/ねこにおやつを届けるゲームです。/);
  await page.locator('#previousPage').click();await page.locator('#previousPage').click();
  for(const id of ['starterNotice','draftState','previewState','draftDetails'])assert.equal(await page.locator('#'+id).isVisible(),false,id+' after editing');

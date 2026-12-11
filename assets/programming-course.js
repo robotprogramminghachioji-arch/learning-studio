@@ -3,7 +3,7 @@ import {PROGRAMMING_COURSE as firstEdition,programmingLesson as firstLesson} fro
 import {makeSearchCourse} from './programming-search-course.js?v=aae92301c8d9';
 import {makeRescueCourse} from './programming-rescue-course.js?v=ee13fcbe3032';
 import {makeMazeCourse} from './programming-maze-course.js?v=ab0b87459a86';
-import {reviseSeries,verificationFor} from './programming-lesson-copy.js?v=584155e9aad7';
+import {reviseSeries,verificationFor} from './programming-lesson-copy.js?v=093c07af7da9';
 import {makeProjectCourses} from './programming-project-course.js?v=38aef18a820f';
 const old=(level,n)=>firstEdition.lessons.find(l=>l.level===level&&l.number===n);
 const search=reviseSeries(makeSearchCourse(old(1,1).starter.css)),rescue=reviseSeries(makeRescueCourse(old(1,1).starter.css)),maze=reviseSeries(makeMazeCourse(old(1,1).starter.css));

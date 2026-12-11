@@ -1,5 +1,5 @@
 import {practiceFor} from './programming-practice.js?v=f17b6e57ee40';
-import {PROGRAMMING_COURSE,COURSE_LEVELS,PREVIOUS_PROGRAMMING_COURSE,PROJECT_CHOICES} from './programming-course.js?v=8394f173750b';
+import {PROGRAMMING_COURSE,COURSE_LEVELS,PREVIOUS_PROGRAMMING_COURSE,PROJECT_CHOICES} from './programming-course.js?v=75536c9d4f65';
 import {PICTURE_LEVEL1} from './picture-level1-course.js?v=fa1be050978f';
 import {assetUrl} from './asset-versions.js?v=35695601d0cf';
 import {WEB_COURSE} from './web-course-data.js?v=02eb7bd964d1';

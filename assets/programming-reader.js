@@ -1,9 +1,9 @@
-import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=8394f173750b';
+import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=75536c9d4f65';
 import {courseDocument} from './programming-preview.js?v=4c0546d99947';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
 import {practiceHtml} from './programming-practice-view.js?v=cf73446f225b';
 import {mountDetachedEditor} from './programming-detached-editor.js?v=ea8a14c79a7f';
-import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=584155e9aad7';
+import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=093c07af7da9';
 import {assetUrl} from './asset-versions.js?v=35695601d0cf';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -26,8 +26,8 @@ function previewGuidance(){
  const guides=[
   '1ページ目は本文の完成例を見ます。下は練習用コード、または前に保存したコードの表示です。まだ編集・操作する必要はありません。',
   'エディタを開き、本文に示した行を探します。このページでは、まだ書き換えません。',
-  'コードを1か所入力したら「ゲームに反映」を押します。本文の「入力後に試すこと」に沿って、下の画面を確認します。',
-  '基本実習の課題と完成条件を読みます。ミニ作品を作る課題では、別ウィンドウの「ミニ作品」で結果を確認します。',
+  legacy?'コードを入力したら「ゲームに反映」を押します。本文の手順に沿って、下の画面を確認します。':'コードを1か所入力したら「ゲームに反映」を押します。本文の「入力後に試すこと」に沿って、下の画面を確認します。',
+  legacy?'条件を変える前にHTMLを保存します。本文の比較実験と不具合修正を試し、結果を確かめます。':'基本実習の課題と完成条件を読みます。ミニ作品を作る課題では、別ウィンドウの「白紙からミニ作品を作る」を使います。',
   '本編と実習の動作を確認し、HTMLと振り返りメモを保存します。'
  ];
  $('previewGuide').textContent=guides[page-1];$('draftDetails').hidden=page===1;
