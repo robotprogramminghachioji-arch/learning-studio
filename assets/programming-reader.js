@@ -1,9 +1,10 @@
-import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=45e0aa16c8e9';
-import {courseDocument} from './programming-preview.js?v=f081e75173f4';
+import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=75536c9d4f65';
+import {courseDocument} from './programming-preview.js?v=4c0546d99947';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
-import {practiceHtml} from './programming-practice-view.js?v=1c0c1d88a257';
-import {mountDetachedEditor} from './programming-detached-editor.js?v=25802fa9640b';
-import {assetUrl} from './asset-versions.js?v=672505cc2a84';
+import {practiceHtml} from './programming-practice-view.js?v=cf73446f225b';
+import {mountDetachedEditor} from './programming-detached-editor.js?v=ea8a14c79a7f';
+import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=093c07af7da9';
+import {assetUrl} from './asset-versions.js?v=35695601d0cf';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const query=new URLSearchParams(location.search),embedded=query.get('embedded')==='1'&&parent!==window;
@@ -18,27 +19,45 @@ let lesson=resolve(id),page=Math.max(1,Math.min(5,Number(query.get('page'))||1))
 const storageKey=id=>'learning-studio-web40:r1:'+id+(!legacy&&id.startsWith('web40-project-')&&project?':'+project:'');
 const reflectionKey=id=>storageKey(id)+':reflection';
 const valid=value=>['html','css','js'].every(k=>typeof value?.[k]==='string');
-function readDraft(id){try{const value=JSON.parse(localStorage.getItem(storageKey(id)));return valid(value)?value:null;}catch{return null;}}
+function readDraft(id){try{const value=JSON.parse(localStorage.getItem(storageKey(id)));return valid(value)?(!legacy&&resolve(id)?upgradeAuthoredDraft(value,resolve(id)):value):null;}catch{return null;}}
 function collect(){if(!code)return;const remote=external?.readCurrent();if(remote){code={...remote};editorCode();}else code[lang]=$('codeInput').value;}
-function saveDraft(){if(!code)return;try{localStorage.setItem(storageKey(lesson.id),JSON.stringify(code));$('draftState').textContent='この回のコードを、このブラウザに下書き保存済み';}catch{$('draftState').textContent='下書き保存を使えません。HTMLをファイルで保存してください。';}}
+function saveDraft(){if(!code)return;try{localStorage.setItem(storageKey(lesson.id),JSON.stringify(code));$('draftState').textContent='このブラウザにコードを保存しています。別の端末には引き継がれません。';$('saveWarning').hidden=true;return true;}catch{$('saveWarning').textContent='下書きを保存できません。「HTMLを保存」でファイルへ残してください。';$('saveWarning').hidden=false;return false;}}
+function previewGuidance(){
+ const guides=[
+  '1ページ目は本文の完成例を見ます。下は練習用コード、または前に保存したコードの表示です。まだ編集・操作する必要はありません。',
+  'エディタを開き、本文に示した行を探します。このページでは、まだ書き換えません。',
+  legacy?'コードを入力したら「ゲームに反映」を押します。本文の手順に沿って、下の画面を確認します。':'コードを1か所入力したら「ゲームに反映」を押します。本文の「入力後に試すこと」に沿って、下の画面を確認します。',
+  legacy?'条件を変える前にHTMLを保存します。本文の比較実験と不具合修正を試し、結果を確かめます。':'基本実習の課題と完成条件を読みます。ミニ作品を作る課題では、別ウィンドウの「白紙からミニ作品を作る」を使います。',
+  '本編と実習の動作を確認し、HTMLと振り返りメモを保存します。'
+ ];
+ $('previewGuide').textContent=guides[page-1];$('draftDetails').hidden=page===1;
+ $('previewState').hidden=page===1&&$('previewState').dataset.state!=='error';
+}
 function editorCode(){const names={html:'HTML',css:'CSS',js:'JavaScript'};$('codeInput').value=code[lang];$('editorLabel').textContent=names[lang]+'コード';$('codeInput').setAttribute('aria-label',names[lang]+'コード');document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===lang)));}
-async function apply(previewSource){
- collect();saveDraft();const token=++renderId,source=valid(previewSource)?{...previewSource}:{...code};$('previewState').textContent='画像とコードを準備中…';
- try{const html=await courseDocument(source);if(token!==renderId)return;$('ownPreview').onload=()=>{if(token===renderId)$('previewState').textContent='追加した機能を、この画面で確かめましょう。';};$('ownPreview').srcdoc=html;$('editorStatus').textContent='ゲームに反映しました。テキストの手順で試しましょう。';}
- catch(e){if(token===renderId){$('previewState').textContent=e.message+'。再読み込みしてもう一度試してください。';$('editorStatus').textContent='反映できませんでした。下書きは保持しています。';}}
+async function apply(previewSource,{automatic=false}={}){
+ collect();saveDraft();const token=++renderId,source=valid(previewSource)?{...previewSource}:{...code};$('previewState').dataset.state='loading';$('previewState').textContent='実行画面を準備中…';previewGuidance();
+ try{const html=await courseDocument(source);if(token!==renderId)return;$('ownPreview').onload=()=>{if(token===renderId){$('previewState').dataset.state='ready';$('previewState').textContent=automatic?'コードを読み込みました。今することは、本文の案内で確認します。':'コードを反映しました。本文の確認手順で、表示と操作を確かめます。';previewGuidance();}};$('ownPreview').srcdoc=html;$('editorStatus').textContent=automatic?'コードを読み込みました。':'コードを反映しました。本文の確認手順で試しましょう。';}
+ catch(e){if(token===renderId){$('previewState').dataset.state='error';previewGuidance();$('previewState').textContent=e.message+'。再読み込みしてもう一度試してください。';$('editorStatus').textContent='反映できませんでした。下書きは保持しています。';}}
 }
 const codeBlock=text=>'<pre><code>'+esc(text)+'</code></pre>';
 function patches(edits){const names={html:'HTML',css:'CSS',js:'JavaScript'};return edits.map(e=>`<section class="code-patch"><h3>${names[e.tab]}タブ</h3><p>${esc(e.why||'同じ場所を探し、入力前と入力後を見比べます。')}</p><p class="code-label">入力前：ここを探す</p>${codeBlock(e.before)}<p class="code-label">入力するコード（例）</p>${e.after?codeBlock(e.after):'<p>この部分を削除します。外側の囲みは残してください。</p>'}</section>`).join('');}
+function captureNote(l){
+ if(l.level===1&&l.number===4)return '画像は、4ページ目の比較実験でscoreの初期値を3にした状態です。本編の入力直後は0点です。';
+ if(l.level===1&&l.number<=3)return '作品名・紹介文・画像・見た目など、今日作る部分を見比べます。まだ得点を増やす処理はありません。';
+ if(l.level===1&&l.number===5)return '画像はボタンを2回押した状態です。反映直後は0点から始まります。';
+ return '画像は、この回のコードを操作した一例です。操作前や、選んだ設定によって数字・表示は変わります。';
+}
 function renderPage(){
- const pages=programmingPages(lesson,{legacy}),p=pages[page-1];
+ const pages=programmingPages(lesson,{legacy}),p=pages[page-1];previewGuidance();
  $('readingPosition').textContent=`レベル${lesson.level} 第${lesson.number}回 / 8 · ${page} / 5ページ`;$('pageMinutes').textContent=p.minutes;
  $('phaseNavigation').innerHTML=PAGE_PHASES.map((name,i)=>`<span ${page===i+1?'aria-current="step"':''}>${i+1} ${name}</span>`).join('');
  let html=`<aside class="now-task" aria-label="今すること"><strong>今すること｜${PAGE_PHASES[page-1]}</strong><p>${esc(p.now)}</p></aside><h2 tabindex="-1">${esc(p.title)}</h2><p>${esc(p.intro)}</p>`;
- if(page===1)html+=`<figure class="result-picture"><strong class="example-label">完成例の画像</strong><img src="${esc(assetUrl('assets/programming-media/'+(lesson.mediaId||lesson.id)+'.webp'))}" alt="${esc(lesson.title+'：この回の変更後の完成例')}" width="900" loading="lazy"><figcaption>この回の変更後の完成例です。${esc(lesson.goal)} 数値は確認操作や比較実験を行った一例です。</figcaption></figure>`;
+ if(page===1)html+=`<figure class="result-picture"><strong class="example-label">完成例の画像</strong><img src="${esc(assetUrl('assets/programming-media/'+(lesson.mediaId||lesson.id)+'.webp'))}" alt="${esc(lesson.title+'：この回の変更後の完成例')}" width="900" loading="lazy"><figcaption>この回の変更後の完成例です。${esc(lesson.goal)} ${esc(captureNote(lesson))}</figcaption></figure>`;
  if(p.terms)html+=`<dl class="terms">${p.terms.map(t=>`<div class="term"><dt>${esc(t.word)}</dt><dd>${esc(t.meaning)}</dd></div>`).join('')}</dl>`;
  if(page===2)html+=`<section class="code-patch"><h3>エディタで探す場所（まだ入力しません）</h3><p>下と同じ行を探します。書き換えるコードは、次の「作る」ページで示します。</p>${codeBlock(lesson.edits[0].before)}</section>`;
  html+='<ol class="page-tasks">'+p.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
  if(p.edits)html+=patches(p.edits)+'<p>入力前のコードが見つからないときは、すでに変更していないか、前回の自分の書き方と違っていないか確認します。練習コードへ戻す場合は、先に今のHTMLを保存しましょう。</p>';
+ if(p.verification)html+='<section class="verification"><h3>入力後に試すこと</h3><ol>'+p.verification.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ol></section>';
  if(p.practice)html+=practiceHtml(lesson,code);
  if(p.experiment){const e=p.experiment,b=p.debug;html+=`<section class="experiment"><h3>さらに、条件を変えて比べよう</h3><p>${esc(e.predict)}</p><p>変える行（上 → 下）</p>${codeBlock(e.from+'\n↓\n'+(e.to||'（この部分を削除）'))}<details><summary>試した結果と比べる</summary><p>${esc(e.result)}</p></details></section><section class="debug"><h3>不具合を直す練習</h3><p>保存してから、この1か所だけを一時的に変えます。試した後は元へ戻しましょう。</p>${codeBlock(b.from+'\n↓\n'+(b.to||'（この部分を削除）'))}<p><strong>起きる症状：</strong>${esc(b.symptom)}</p><details><summary>原因と直し方のヒント</summary><p>${esc(b.fix)}</p></details></section>`;}
  html+=`<section class="self-check"><h3>${page===1?'次へ進む前に':'できたことを確かめよう'}</h3><p>${esc(p.check)}</p></section>`;
@@ -82,15 +101,15 @@ function chooseLesson(next,initial=false){
  }
  lang=lesson.edits[0].tab;
  try{$('completionStatus').textContent=localStorage.getItem(storageKey(lesson.id)+':complete')==='true'?'この回は、このブラウザで学習済みとして記録されています。':'';}catch{$('completionStatus').textContent='';}
- $('starterNotice').textContent=own?'この回の自分の下書きを開きました。':previous?'前回の自分の作品を引き継ぎました。入力前のコードと見比べながら進めましょう。':'この回の練習用の土台です。今日の機能を自分で書き足します。完成例とは別の画面です。';
+ $('starterNotice').textContent=own?'このブラウザに保存されていた、この回のコードを読み込みました。':previous?'前の回で保存されたコードを引き継ぎました。':'この回の練習用コードを読み込みました。完成例とは別のコードです。';
  $('courseContext').textContent=catalogue.title+` / レベル${lesson.level} / 第${lesson.number}回`+(lesson.projectTitle?' / '+lesson.projectTitle:'');
  $('lessonTitle').textContent=`第${lesson.number}回｜${lesson.title}`;$('lessonGoal').textContent=lesson.goal;
  $('courseDuration').textContent='コース①全体：40回・40〜60時間の授業枠 ／ 今回：5ページ・60〜90分の目安（本編＋全体解説＋基本実習＋発展）';$('prerequisite').textContent='前提：'+lesson.prerequisite;
  $('changeProject').hidden=legacy||lesson.level!==5;$('editionNotice').hidden=!legacy;$('editionNotice').textContent='以前の版の教材です。以前のコードを開いています。新しく始める人は、ホームから現在の教材を選びましょう。';
  document.title=`レベル${lesson.level} 第${lesson.number}回｜${lesson.title} | Learning Studio`;
  $('sampleGame').hidden=false;$('sampleGame').open=false;$('sampleFrame').removeAttribute('srcdoc');
- const current=fileId();$('sampleGame').ontoggle=async()=>{if(!$('sampleGame').open||$('sampleFrame').hasAttribute('srcdoc'))return;try{const doc=await courseDocument({...lesson.solution});if(current===fileId())$('sampleFrame').srcdoc=doc;}catch{$('previewState').textContent='完成例を読み込めませんでした。下書きは保持しています。';}};
- editorCode();renderPage();apply();floating?.hide({focus:false});external?.sync();if(!initial)window.scrollTo(0,0);
+ const current=fileId();$('sampleGame').ontoggle=async()=>{if(!$('sampleGame').open||$('sampleFrame').hasAttribute('srcdoc'))return;try{const doc=await courseDocument({...lesson.solution});if(current===fileId())$('sampleFrame').srcdoc=doc;}catch{if(current===fileId()){$('previewState').dataset.state='error';$('previewState').textContent='完成例を読み込めませんでした。下書きは保持しています。';previewGuidance();}}};
+ editorCode();renderPage();apply(undefined,{automatic:true});floating?.hide({focus:false});external?.sync();if(!initial)window.scrollTo(0,0);
 }
 function download(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 function turnPage(direction){if(page+direction<1||page+direction>5)return;collect();saveDraft();page+=direction;renderPage();$('lessonArticle').querySelector('h2').focus({preventScroll:true});$('lessonArticle').scrollIntoView({block:'start'});}
@@ -107,7 +126,7 @@ function init(){
  });
  $('changeProject').onclick=showPicker;
  document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{collect();lang=b.dataset.language;editorCode();});
- $('codeInput').oninput=()=>{collect();saveDraft();$('editorStatus').textContent='下書きを保存しました。「ゲームに反映」で確かめましょう。';};$('applyCode').onclick=apply;
+ $('codeInput').oninput=()=>{collect();const saved=saveDraft();$('editorStatus').textContent=saved?'下書きを保存しました。画面を更新するには「ゲームに反映」を押します。':'下書きを保存できません。「HTMLを保存」でファイルへ残してください。';};$('applyCode').onclick=apply;
  $('previousPage').onclick=()=>turnPage(-1);$('nextPage').onclick=()=>turnPage(1);
  $('downloadHtml').onclick=async()=>{collect();saveDraft();try{download(await courseDocument({...code}),fileId()+'.html','text/html;charset=utf-8');$('editorStatus').textContent='画像付きHTMLを保存しました。別の画面で開いて確かめましょう。';}catch{$('editorStatus').textContent='保存できませんでした。下書きは保持しています。';}};
  $('resetStarter').onclick=()=>{if(!confirm('この回の下書きを練習コードへ戻しますか？ 残したい作品は先にHTMLで保存してください。前の回の下書きは変わりません。'))return;code={...lesson.starter};editorCode();apply();};

@@ -9,7 +9,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'
 const context=await browser.newContext({viewport:{width:900,height:1100},deviceScaleFactor:1.5});
 const thumbnailsOnly=process.argv.includes('--thumbnails'),selected=new Set(process.argv.slice(2).filter(arg=>!arg.startsWith('--')));
 const report=[],manifest={generatedBy:'scripts/generate-programming-previews.mjs',viewport:{width:900,height:1100,deviceScaleFactor:1.5},lessons:{}};
-try{Object.assign(manifest.lessons,JSON.parse(await readFile(new URL('manifest.json',output),'utf8')).lessons);}catch{}
+try{const existing=JSON.parse(await readFile(new URL('manifest.json',output),'utf8'));Object.assign(manifest.lessons,existing.lessons);manifest.thumbnails=existing.thumbnails||{};}catch{}
 async function click(page,selector){const el=page.locator(selector);if(await el.count()&&await el.isEnabled())await el.click();}
 async function answer(page){const hint=await page.locator('#question').textContent(),name=hint.includes('葉っぱ')?'みどり':hint.includes('空')?'あお':'ピンク';await click(page,'#choices button:text-is("'+name+'")');}
 async function rescueWalk(page,l){

@@ -2,7 +2,7 @@ import {PICTURE_LEVEL1,pictureLesson,levelOnePages} from './picture-level1-cours
 import {PREVIOUS_PICTURE_ENGINE,PREVIOUS_PICTURE_CSS,PREVIOUS_PICTURE_HTML} from './picture-game-legacy.js?v=49e53c551e6a';
 import {GAMES,starterFor,runPictureGame} from './picture-game-source.js?v=7f68cf4dc20f';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
-import {assetUrl} from './asset-versions.js?v=672505cc2a84';
+import {assetUrl} from './asset-versions.js?v=35695601d0cf';
 
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const query=new URLSearchParams(location.search);

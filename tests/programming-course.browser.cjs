@@ -15,8 +15,8 @@ before(async()=>{
 after(async()=>{await browser?.close();await new Promise(r=>server?.close(r));});
 const get=(level,n)=>course.lessons.find(l=>l.level===level&&l.number===n);
 async function preview(t,l,{kind='solution',transform}={}){const context=await browser.newContext();t.after(()=>context.close());const page=await context.newPage();await page.clock.install();const code={...l[kind]};if(transform)transform(code);await page.setContent(build(code,images));await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));assert.equal(await page.locator('#runError').count(),0,l.id);return page;}
-async function reader(t,id,mobile=false){const context=await browser.newContext({viewport:mobile?{width:375,height:812}:{width:1440,height:1000},isMobile:mobile,hasTouch:mobile,acceptDownloads:true});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));t.after(()=>assert.deepEqual(errors,[],'course reader errors'));await page.goto(base+'/course.html?lesson='+id+'&project=search');await page.frameLocator('#ownPreview').locator('main').waitFor();await page.locator('#previewState').filter({hasText:'確かめ'}).waitFor();return {context,page,frame:page.frameLocator('#ownPreview')};}
-async function editTask(page,l){await page.locator('#openInlineEditor').click();for(const e of l.edits){await page.locator(`[data-language=${e.tab}]`).click();const before=await page.locator('#codeInput').inputValue();assert.ok(before.includes(e.before),l.id+' expected editable anchor');await page.locator('#codeInput').fill(before.replace(e.before,e.after));}await page.locator('#applyCode').click();await page.locator('#previewState').filter({hasText:'確かめ'}).waitFor();await page.frameLocator('#ownPreview').locator('main').waitFor();await page.locator('[data-window-minimize]').click();}
+async function reader(t,id,mobile=false){const context=await browser.newContext({viewport:mobile?{width:375,height:812}:{width:1440,height:1000},isMobile:mobile,hasTouch:mobile,acceptDownloads:true});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));t.after(()=>assert.deepEqual(errors,[],'course reader errors'));await page.goto(base+'/course.html?lesson='+id+'&project=search');await page.frameLocator('#ownPreview').locator('main').waitFor();await page.locator('#previewState[data-state=ready]').waitFor({state:'attached'});return {context,page,frame:page.frameLocator('#ownPreview')};}
+async function editTask(page,l){await page.locator('#openInlineEditor').click();for(const e of l.edits){await page.locator(`[data-language=${e.tab}]`).click();const before=await page.locator('#codeInput').inputValue();assert.ok(before.includes(e.before),l.id+' expected editable anchor');await page.locator('#codeInput').fill(before.replace(e.before,e.after));}await page.locator('#applyCode').click();await page.locator('#previewState[data-state=ready]').waitFor({state:'attached'});await page.frameLocator('#ownPreview').locator('main').waitFor();await page.locator('[data-window-minimize]').click();}
 
 test('40 lessons have 5 substantive pages, executable patches, experiments, debugging and real screenshots',async()=>{
  const {programmingPages}=await import(pathToFileURL(path.join(root,'assets/programming-course.js')).href);
@@ -43,7 +43,7 @@ for(const mobile of [false,true])test(`all 40 lessons and 200 pages keep text, e
    assert.equal(await page.locator('#nextUnit').isVisible(),p===5);
    assert.ok((await page.locator('#lessonArticle').textContent()).length>300);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,l.id+' page '+p);
-   if(p===1){await page.locator('.result-picture img').scrollIntoViewIfNeeded();assert.equal(await page.locator('.result-picture img').evaluate(i=>i.complete&&i.naturalWidth>=900),true);}
+   if(p===1){for(const id of ['starterNotice','draftState','previewState','draftDetails'])assert.equal(await page.locator('#'+id).isVisible(),false,l.id+' '+id);await page.locator('.result-picture img').scrollIntoViewIfNeeded();assert.equal(await page.locator('.result-picture img').evaluate(i=>i.complete&&i.naturalWidth>=900),true);}
    if(p<5){assert.match(await page.locator('#nextPage').textContent(),new RegExp('次のページ.*'+(p+1)+' / 5'));await page.locator('#nextPage').click();}
   }
   assert.match(await page.locator('#lessonArticle .self-check').textContent(),new RegExp(l.question.slice(0,8)));
@@ -147,7 +147,7 @@ test('completed example plays independently, reopens on mobile, and leaves the p
  await page.locator('#sampleGame summary').click();await page.locator('#sampleGame summary').click();await example.locator('#collect').click();assert.equal(await example.locator('#score').textContent(),'3');assert.equal(await page.locator('#codeInput').inputValue(),before);assert.equal(await example.locator('#runError').count(),0);
 });
 
-async function detached(page){const opened=page.waitForEvent('popup');await page.locator('#openEditor').click();const editor=await opened;await editor.frameLocator('#windowPreview').locator('body').waitFor();await editor.locator('#windowPreviewState').filter({hasText:'反映しました'}).waitFor();return editor;}
+async function detached(page){const opened=page.waitForEvent('popup');await page.locator('#openEditor').click();const editor=await opened;await editor.frameLocator('#windowPreview').locator('body').waitFor();await editor.locator('#windowPreviewState[data-state=ready]').waitFor();return editor;}
 test('separate editor syncs code, apply, page and unit changes, keeps drafts when either window closes',async t=>{
  const {context,page,frame}=await reader(t,get(1,4).id);await page.locator('#openInlineEditor').click();assert.equal(await page.locator('#courseEditor').isVisible(),true);const editor=await detached(page);assert.equal(await page.locator('#courseEditor').isVisible(),false);assert.match(await editor.locator('#windowLesson').textContent(),/第4回/);
  await editor.locator('[data-language=js]').click();await editor.locator('#windowCode').fill(get(1,4).solution.js.replace('let score = 0;','let score = 7;'));await editor.locator('#windowApply').click();await frame.locator('#score').filter({hasText:'7'}).waitFor();assert.equal(await editor.frameLocator('#windowPreview').locator('#score').textContent(),'7');
@@ -182,15 +182,56 @@ test('external preview stays opaque and can return editing to the course',async 
 });
 
 test('mini practice remains available as a native new tab when popup opening is blocked',async t=>{
- const {page,frame}=await reader(t,get(1,1).id,true);for(let i=0;i<3;i++)await page.locator('#nextPage').click();await page.evaluate(()=>window.open=()=>null);await page.locator('#openEditor').click();const opened=page.waitForEvent('popup');await page.locator('.mini-tab-link').click();const mini=await opened;await mini.locator('#windowPreviewState').filter({hasText:'反映しました'}).waitFor();assert.equal(await mini.locator('#mainWork').isVisible(),false);assert.equal(await mini.locator('#windowCode').inputValue(),'');await mini.locator('#windowCode').fill('<main><h1>白紙からの別作品</h1><p>自分で書きました。</p></main>');await mini.locator('#windowApply').click();await mini.frameLocator('#windowPreview').locator('h1').filter({hasText:'白紙からの別作品'}).waitFor();assert.equal(await frame.locator('h1').textContent(),'ねこのおやつランド');
+ const {page,frame}=await reader(t,get(1,1).id,true);for(let i=0;i<3;i++)await page.locator('#nextPage').click();await page.evaluate(()=>window.open=()=>null);await page.locator('#openEditor').click();const opened=page.waitForEvent('popup');await page.locator('.mini-tab-link').click();const mini=await opened;await mini.locator('#windowPreviewState[data-state=ready]').waitFor();assert.equal(await mini.locator('#mainWork').isVisible(),false);assert.equal(await mini.locator('#windowCode').inputValue(),'');await mini.locator('#windowCode').fill('<main><h1>白紙からの別作品</h1><p>自分で書きました。</p></main>');await mini.locator('#windowApply').click();await mini.frameLocator('#windowPreview').locator('h1').filter({hasText:'白紙からの別作品'}).waitFor();assert.equal(await frame.locator('h1').textContent(),'ねこのおやつランド');
 });
 
 
 test('an external draft made after reloading the textbook is kept when reopening the editor',async t=>{
- const {page}=await reader(t,get(1,1).id),editor=await detached(page);await page.reload();await page.frameLocator('#ownPreview').locator('main').waitFor();await editor.locator('[data-language=html]').click();await editor.locator('#windowCode').fill((await editor.locator('#windowCode').inputValue()).replace('ねこのおやつランド','再読み込みの後の作品'));const oldURL=editor.url();await page.locator('#openEditor').click();await editor.waitForURL(url=>url.href!==oldURL);await editor.locator('#windowPreviewState').filter({hasText:'反映しました'}).waitFor();await editor.locator('[data-language=html]').click();assert.match(await editor.locator('#windowCode').inputValue(),/再読み込みの後の作品/);
+ const {page}=await reader(t,get(1,1).id),editor=await detached(page);await page.reload();await page.frameLocator('#ownPreview').locator('main').waitFor();await editor.locator('[data-language=html]').click();await editor.locator('#windowCode').fill((await editor.locator('#windowCode').inputValue()).replace('ねこのおやつランド','再読み込みの後の作品'));const oldURL=editor.url();await page.locator('#openEditor').click();await editor.waitForURL(url=>url.href!==oldURL);await editor.locator('#windowPreviewState[data-state=ready]').waitFor();await editor.locator('[data-language=html]').click();assert.match(await editor.locator('#windowCode').inputValue(),/再読み込みの後の作品/);
 });
 
 
 test('every current lesson has a substantial basic task and independent stretch requirements',async()=>{
  const {practiceFor}=await import(pathToFileURL(path.join(root,'assets/programming-practice.js')).href);const titles=new Set();for(const l of variants){const p=practiceFor(l);assert.ok(p.actions.length>=3,l.id);assert.equal(p.checks.length,3,l.id);assert.equal(p.stretchChecks.length,3,l.id);assert.ok(p.stretch.trim(),l.id);assert.ok(['main','mini'].includes(p.where));if(l.level<5)titles.add(p.title);}assert.equal(titles.size,32);assert.match(practiceFor(get(1,1)).actions.join(' '),/ulとli/);assert.match(practiceFor(projects.maze.lessons[3]).actions.join(' '),/宇宙人を止める/);
+});
+
+test('guidance separates introduction, current capabilities, instructions and storage status',async t=>{
+ const l=get(1,1),{page,frame}=await reader(t,l.id);
+ assert.match(await page.locator('#lessonArticle').textContent(),/ゲームの紹介文/);
+ assert.doesNotMatch(await frame.locator('main').textContent(),/遊び方をこれから作ります|作った機能を、ここで/);
+ for(const id of ['starterNotice','draftState','previewState','draftDetails'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
+ assert.match(await page.locator('#previewGuide').textContent(),/まだ編集・操作する必要はありません/);
+ await page.reload();await page.locator('#previewState[data-state=ready]').waitFor({state:'attached'});
+ assert.equal(await page.locator('#draftDetails').isVisible(),false);
+ await page.locator('#nextPage').click();assert.match(await page.locator('#previewGuide').textContent(),/まだ書き換えません/);
+ await page.locator('#draftDetails summary').click();assert.match(await page.locator('#starterNotice').textContent(),/保存されていた/);
+ await page.locator('#nextPage').click();assert.equal(await page.locator('.verification li').count(),2);assert.match(await page.locator('.verification').textContent(),/自分で入力した作品名/);assert.doesNotMatch(await page.locator('.verification').textContent(),/完成例の作品名|3ページ目の入力後/);
+ await editTask(page,l);assert.match(await frame.locator('main').textContent(),/ねこにおやつを届けるゲームです。/);
+ await page.locator('#previousPage').click();await page.locator('#previousPage').click();
+ for(const id of ['starterNotice','draftState','previewState','draftDetails'])assert.equal(await page.locator('#'+id).isVisible(),false,id+' after editing');
+});
+
+test('stock draft copy updates without replacing student code or previous editions',async()=>{
+ const {upgradeAuthoredDraft}=await import(pathToFileURL(path.join(root,'assets/programming-lesson-copy.js')).href);
+ const {previousProgrammingLesson}=await import(pathToFileURL(path.join(root,'assets/programming-course.js')).href);
+ for(const l of variants.filter(l=>l.previousCode))for(const phase of ['starter','solution']){
+  const prior={...l.previousCode[phase]},edited={...prior,css:prior.css+'\n/* 生徒の工夫 */',html:prior.html.replace(/(<h1[^>]*>)[\s\S]*?(<\/h1>)/,'$1自分の名前$2')};
+  const upgraded=upgradeAuthoredDraft(edited,l);assert.match(upgraded.html,/自分の名前/);assert.equal(upgraded.css,edited.css);assert.equal(upgraded.js,edited.js);assert.doesNotMatch(upgraded.html,/遊び方をこれから作ります|作った機能を、ここで/);
+ }
+ const l=get(2,1),old=l.previousCode.solution;assert.match(upgradeAuthoredDraft(old,l).html,/>場所1をさがす<\/button>/);
+ const customized={...old,html:old.html.replace(/(<p id="instructions">)[\s\S]*?(<\/p>)/,'$1自分で書いた説明$2'),js:old.js+'\n// 生徒の関数'};
+ assert.deepEqual(upgradeAuthoredDraft(customized,l),customized);
+ assert.match(previousProgrammingLesson('web40-l1-01').solution.html,/遊び方をこれから作ります/);
+});
+
+test('early completed examples only promise operations already implemented in that round',async t=>{
+ for(const n of [1,2,3,4]){const p=await preview(t,get(1,n));assert.equal(await p.locator('#runError').count(),0);if(n>=3){await p.locator('#collect').click();assert.equal(await p.locator('#score').textContent(),'0');assert.match(await p.locator('#instructions').textContent(),/第5回/);}}
+ for(const n of [1,2,3,4,5]){const p=await preview(t,get(2,n));assert.equal(await p.locator('#open').textContent(),n<=4?'場所1をさがす':'選んだ場所をさがす');}
+ for(const n of [1,2,3]){const p=await preview(t,get(3,n));await p.locator('#start').click();for(const i of [1,2,7,12,13,14])await p.locator('[data-tile="'+i+'"]').click();assert.equal(await p.locator('#score').textContent(),'0');assert.doesNotMatch(await p.locator('#message').textContent(),/クリア/);assert.match(await p.locator('#instructions').textContent(),/第4回|次回|星は集められず/);}
+ for(const n of [1,2,3,4]){const p=await preview(t,get(4,n));await p.locator('#start').click();await p.locator('#right').click();await p.locator('#right').click();assert.equal(await p.locator('.current').getAttribute('data-cell'),n<3?'2':'1');assert.match(await p.locator('#instructions').textContent(),/第3回|次回|第5回/);}
+});
+
+test('first-page save and loading failures remain visible instead of reporting successful work',async t=>{
+ const {page}=await reader(t,get(1,1).id);await page.addInitScript(()=>Storage.prototype.setItem=function(){throw Error('quota');});await page.reload();await page.locator('#previewState[data-state=ready]').waitFor({state:'attached'});assert.equal(await page.locator('#saveWarning').isVisible(),true);assert.match(await page.locator('#saveWarning').textContent(),/保存できません/);assert.equal(await page.locator('#draftDetails').isVisible(),false);
+ const {page:offline}=await reader(t,get(1,1).id);await offline.route('**/assets/picture-games/*.png*',r=>r.abort());await offline.reload();await offline.locator('#previewState[data-state=error]').waitFor();assert.equal(await offline.locator('#previewState').isVisible(),true);
 });
