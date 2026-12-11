@@ -156,7 +156,7 @@ async function moduleVersion(file,stack=[]){
   }
   outputs.set(file,source);const version=hash(source);completed.set(file,version);return version;
 }
-for(const htmlFile of ['index.html','help.html','games.html','course.html']){
+for(const htmlFile of ['index.html','help.html','games.html','course.html','editor.html']){
 let html=await readFile(path.join(root,htmlFile),'utf8');
 for(const match of [...html.matchAll(/(src|href)="(assets\/[^"?]+)(?:\?[^"\s]*)?"/g)]){
   const file=match[2];
