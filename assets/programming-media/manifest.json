@@ -485,11 +485,106 @@
       "sourceHash": "accd307728f1",
       "sha256": "da41a24f26d8537a48758d705bcab5cce58b76d22c1ce4fd3dbd54263f3c7387",
       "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l1-01": {
+      "sourceHash": "1ae76c36052b",
+      "sha256": "deb15d9c53c7b2b7d4aef3e312417ce9dff04190ee7e35570e8b3fd8c28a736b",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l1-02": {
+      "sourceHash": "e6cfc4204b74",
+      "sha256": "978ae24721d016db02b9e5657172adca59311004f7e086863fbedf60602fd1b7",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l1-03": {
+      "sourceHash": "51b83a81e5d2",
+      "sha256": "d41449a05766405df789f37e37899bfb9dbf7e9819c0156d1a29fdfe768b0230",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l1-04": {
+      "sourceHash": "77ea579a1344",
+      "sha256": "1603f42aadce061b108f958fa5939fcd9102c4ed0887cca8224f921f8324f80a",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l1-05": {
+      "sourceHash": "899b9390ae72",
+      "sha256": "d47d39bbbf23febe3018f034e984a67bea1d5714016e2f123047c7e884ba4fd3",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l1-06": {
+      "sourceHash": "a1ed8d02b0c0",
+      "sha256": "f45067b5812adfa472445d4fccdfa2428c3a282034dd0466a62fb4352752d776",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l1-07": {
+      "sourceHash": "5c08876667c4",
+      "sha256": "93799421be5fc298bd9b245841857df69e618f48794dd304b4c8613f330cb91d",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l1-08": {
+      "sourceHash": "3798c91e6681",
+      "sha256": "40daa9b02527a50f0c55a4324bd33cf6301e7005fc0aa4dc3128a34617b474d5",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l2-01": {
+      "sourceHash": "205733163981",
+      "sha256": "1b567a87315030b45db97be6070bafc91544ee3493111f61f57e181751a3aa3d",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l2-02": {
+      "sourceHash": "cf29624d2302",
+      "sha256": "d5bf65f63ce7358e91f552a38ac446fc2171cd198224dd54a34d59111f653e8d",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l2-03": {
+      "sourceHash": "70fd2a432ed8",
+      "sha256": "160bf203986d9b4fe3522c4c25b5626e0c19da477edeb8716886f17e6725b7b6",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l2-04": {
+      "sourceHash": "1ab95a90e042",
+      "sha256": "a3ffae8e0d10f3a1dfbeb2691ca1306be31a817165a05a92e6f94de70d8a0873",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l3-01": {
+      "sourceHash": "e74183acfcde",
+      "sha256": "f52d731b883da7e0d1173c7532d634ebfcf91e5d8664b508acdc4c651c0e89fb",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l3-02": {
+      "sourceHash": "f15f9eda46ad",
+      "sha256": "5999112fb87cbeb7ed2e5d1cd15a3407414780ed9f834d315bcaf2b85e5f4dd0",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l3-03": {
+      "sourceHash": "7062a5d1ee68",
+      "sha256": "706a6fe812491614056f83542e6c6b7bd83e34d017eadbc494ca6466e433846d",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l4-01": {
+      "sourceHash": "843a98f8a5d3",
+      "sha256": "dec2b81c5af7d480916fc1d34856b83f034ef61fae10c53bddbad7b862ac60a8",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l4-02": {
+      "sourceHash": "dc595b592d17",
+      "sha256": "1da80060390dec6a3b967b49bfcc9105d99ce47fd118b8a5fdfc9e67a6fa9f60",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l4-03": {
+      "sourceHash": "90fef6f5468b",
+      "sha256": "9ff06a2e3afc36a2244c68419bff71575e4ffbb9f59d09ea7e48aa0309341cc7",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
+    },
+    "web40-copy-l4-04": {
+      "sourceHash": "0389ff7cf4bb",
+      "sha256": "2dd0e64435da97a9efcef67a248a3fffd477bcd769b4a13e75ad3418a7d43465",
+      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
     }
   },
   "thumbnails": {
     "web40-l1-01": {
-      "sourceHash": "0e0643c5bb4d",
+      "sourceHash": "1ae76c36052b",
       "sha256": "0346e4c249965a9c7ca77d92447cf1854db7af7cc6732b2b5969ebc4d24935a5",
       "title": "作品名と説明",
       "concept": "HTML",
@@ -497,7 +592,7 @@
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-l1-02": {
-      "sourceHash": "ee94e6dd3e3a",
+      "sourceHash": "e6cfc4204b74",
       "sha256": "f19dafd326af5b660fd375e7bbe19d3e39d47fbc0c1ed550b2cf9aaf8db1529c",
       "title": "画像を追加",
       "concept": "img",
@@ -505,31 +600,31 @@
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-l1-03": {
-      "sourceHash": "6e5d612ce2de",
-      "sha256": "f3ee80fa40c1ce663cbf0c5163715d93afd1270706f61419363828bc211ae84a",
+      "sourceHash": "51b83a81e5d2",
+      "sha256": "44c939a8178f9e2e7b840450786e54c9b3c509258ccea7c7222224ef12c8160d",
       "title": "色と大きさ",
       "concept": "CSS",
       "detail": "セレクターと値",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-l1-04": {
-      "sourceHash": "d2208255f401",
-      "sha256": "6d1608f5565e9186f3bb7be8525dd72f34b2dc102057d9c8c45b4caff2975745",
+      "sourceHash": "77ea579a1344",
+      "sha256": "bc5c80aa7a044cbb17c220803d1ce196132533623f0527e6f947efd23ceaf918",
       "title": "得点を表示",
       "concept": "変数",
       "detail": "0 → 3",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-l1-05": {
-      "sourceHash": "23ca3e4fb07e",
-      "sha256": "aac6542dcf85853b74e5a2fdb9447fcce52a0777beca8156c2a3149fef7d7f07",
+      "sourceHash": "899b9390ae72",
+      "sha256": "c9f70845efcaeac476f6c418df61bd0092e9ff677464247f4d824fb6e2760ad3",
       "title": "クリックで加点",
       "concept": "イベント",
       "detail": "押す → +1",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-l1-06": {
-      "sourceHash": "394fdc9947db",
+      "sourceHash": "a1ed8d02b0c0",
       "sha256": "b207c8027e219927026eb37bef8b44d02f3b5856d89531394e183b4aa62d0e9f",
       "title": "クリアとやり直し",
       "concept": "if",
@@ -537,7 +632,7 @@
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-l1-07": {
-      "sourceHash": "b702f7f8cd9b",
+      "sourceHash": "5c08876667c4",
       "sha256": "f9b7e274137e71b7a5f3528a7e21277aa84fc955a74dbf70ff5820b73c8a2fa2",
       "title": "自分の工夫",
       "concept": "組み合わせ",
@@ -545,7 +640,7 @@
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-l1-08": {
-      "sourceHash": "9c8f6a6f7627",
+      "sourceHash": "3798c91e6681",
       "sha256": "efd00697e4250452cc5646dbc849c6da90bc9e9a5dcb666873fff3aeff8d7ddd",
       "title": "試して発表",
       "concept": "テスト",
@@ -553,32 +648,32 @@
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-search-01": {
-      "sourceHash": "40f99e035ab3",
-      "sha256": "3d7f794738dc980c014677fdc1325db252b03e4f4a712fb9936ef62a3c6d0e15",
+      "sourceHash": "205733163981",
+      "sha256": "0d98a416b31f30cf6b8e01d4fcb4c819d23d642e887623bb241b4c22efd401c9",
       "title": "探すゲームを開始",
       "concept": "状態",
       "detail": "待つ → 探す",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-search-02": {
-      "sourceHash": "5eb5a94f984c",
-      "sha256": "5ab42c9baa04ab221845d0f8a4e32d2408a52ae0fbe44281ac064f4695455c96",
+      "sourceHash": "cf29624d2302",
+      "sha256": "60bc3692bff99aae4a1abb823a1f2f3435dd12416cb9aa6244a5bfdceb6a33e4",
       "title": "9か所から探す",
       "concept": "引数",
       "detail": "場所の番号を渡す",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-search-03": {
-      "sourceHash": "3e7b79777227",
-      "sha256": "64c711da77ee78369827fefbd30e92696a81ad95f84300416a89ff45e05a10d8",
+      "sourceHash": "70fd2a432ed8",
+      "sha256": "ae873e51b41c10fd862f5e68592c9dbec31e4fa379ff58b8ae2ea10ead093910",
       "title": "チャンスを数える",
       "concept": "条件分岐",
       "detail": "草なら残り −1",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-search-04": {
-      "sourceHash": "01e9cd042228",
-      "sha256": "8006dfb4c808d29e677b26dafc245db12d77bc21922d10c3f25c68e71de4160e",
+      "sourceHash": "1ab95a90e042",
+      "sha256": "7f75bde101116b504d1335ca01e749d767a9cb06d9b10ad00c020069c3865aa9",
       "title": "難しさを選ぶ",
       "concept": "設定",
       "detail": "やさしい・むずかしい",
@@ -617,24 +712,24 @@
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-rescue-01": {
-      "sourceHash": "0ecedba425b6",
-      "sha256": "34421bfe40a8881297276cb69c254d4f947ed19345f8bacbec291ab17dba8904",
+      "sourceHash": "e74183acfcde",
+      "sha256": "0de53697aec7e1907abb381c39211c1b2ad84a3b07c40ef31225825d2e4bc5c1",
       "title": "足場の道を作る",
       "concept": "配列",
       "detail": "石の番号を並べる",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-rescue-02": {
-      "sourceHash": "dcfe41b34381",
-      "sha256": "83403a85f6a816d28da86e2d443823bb0845e2d2b0536766f4023f0bd85ce454",
+      "sourceHash": "f15f9eda46ad",
+      "sha256": "0809ca0d78c4afeae0219ffe9b3ef45b3229a67027773ea86ba144b78f10a4e3",
       "title": "たまごの情報",
       "concept": "オブジェクト",
       "detail": "名前と目標をまとめる",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-rescue-03": {
-      "sourceHash": "98e6eafc9e4d",
-      "sha256": "c4f466a40141909a4fb4c1b168f865d19ff809394497ab83372bbc323b6220ce",
+      "sourceHash": "7062a5d1ee68",
+      "sha256": "efb5877f7010c6d4e740f65112a98b74c8766483883558dc8690c8bda093990b",
       "title": "15この足場を作る",
       "concept": "for",
       "detail": "0〜14をくり返す",
@@ -681,32 +776,32 @@
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-maze-01": {
-      "sourceHash": "962d559be6fe",
-      "sha256": "d830e173ab449bcd6929aff102c4ce47d5c5420dd454792d59f79ce0529b49a8",
+      "sourceHash": "843a98f8a5d3",
+      "sha256": "b48f1c902cc69cdba5984e51df9da529194d4e75bca5fc0bcfc124e2cbca5423",
       "title": "宇宙ねこを動かす",
       "concept": "座標",
       "detail": "x と y で1歩",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-maze-02": {
-      "sourceHash": "16d0b3fce832",
-      "sha256": "f4fd1a65b68fa55ad9e39bb969e6a0c22429abc13cdd5677d716c2479a4abccc",
+      "sourceHash": "dc595b592d17",
+      "sha256": "abc7d4481e7bd2200087800ce2cbb7b7e69314fefdd1b13eb5dbcda9c59a1ad2",
       "title": "キーとタッチ",
       "concept": "共通の関数",
       "detail": "上下左右に進む",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-maze-03": {
-      "sourceHash": "513aea18f093",
-      "sha256": "0284487c98157d5d1f032440d9895503a6c8ffafc6923cf8a9467ffaa5e803be",
+      "sourceHash": "90fef6f5468b",
+      "sha256": "9d6381870bfd929fa684d47915607f7a6f98fd87ea8f8cce2c4bcc055f0c24c8",
       "title": "壁なら止まる",
       "concept": "進む先の判定",
       "detail": "壁を通り抜けない",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-maze-04": {
-      "sourceHash": "a5c5658326da",
-      "sha256": "8daeeb0f5f12acb0c8ebee01f7364ac3d3f36a948c8405427c5e5b3492910427",
+      "sourceHash": "0389ff7cf4bb",
+      "sha256": "ee670e3fc08c2fc4de0300cd13e4a00dad56dbecea8460b4f0beab5cd7400181",
       "title": "迷路の星を集める",
       "concept": "記録",
       "detail": "同じ星は1回だけ",

@@ -3,9 +3,10 @@ import {PROGRAMMING_COURSE as firstEdition,programmingLesson as firstLesson} fro
 import {makeSearchCourse} from './programming-search-course.js?v=aae92301c8d9';
 import {makeRescueCourse} from './programming-rescue-course.js?v=ee13fcbe3032';
 import {makeMazeCourse} from './programming-maze-course.js?v=ab0b87459a86';
+import {reviseSeries,verificationFor} from './programming-lesson-copy.js?v=584155e9aad7';
 import {makeProjectCourses} from './programming-project-course.js?v=38aef18a820f';
 const old=(level,n)=>firstEdition.lessons.find(l=>l.level===level&&l.number===n);
-const search=makeSearchCourse(old(1,1).starter.css),rescue=makeRescueCourse(old(1,1).starter.css),maze=makeMazeCourse(old(1,1).starter.css);
+const search=reviseSeries(makeSearchCourse(old(1,1).starter.css)),rescue=reviseSeries(makeRescueCourse(old(1,1).starter.css)),maze=reviseSeries(makeMazeCourse(old(1,1).starter.css));
 export const PROJECT_COURSES=makeProjectCourses({
  rescue:{source:rescue[7].solution,from:rescue[7].id},
  maze:{source:maze[7].solution,from:maze[7].id},
@@ -35,8 +36,8 @@ const projectGoals=[
  '作品紹介を付けてHTMLを保存し、先生と公開の手順を学ぶ。',
  '記録保存に対応し、感想から改善した作品を発表する。'
 ];
-export const PROGRAMMING_COURSE={...firstEdition,revision:3,duration:'全40回・40〜60時間の授業枠（各回60〜90分：本編・全体解説・実習・発展）',levels:COURSE_LEVELS,lessons:[
- ...firstEdition.lessons.filter(l=>l.level===1).map(l=>l.number===1?{...l,title:'完成例を見て、HTMLで作品名と説明を作る',reading:'この回の完成例は、作品名と説明文を書いた後の画面です。今日はh1で作品名、pで説明の段落を作ります。1ページ目は完成例を見るだけ、2ページ目はエディタで場所を探し、3ページ目から入力します。画像や得点の処理は、次の回から少しずつ追加します。'}:l),...search,
+export const PROGRAMMING_COURSE={...firstEdition,revision:4,duration:'全40回・40〜60時間の授業枠（各回60〜90分：本編・全体解説・実習・発展）',levels:COURSE_LEVELS,lessons:[
+ ...reviseSeries(firstEdition.lessons.filter(l=>l.level===1)).map(l=>l.number===1?{...l,title:'完成例を見て、HTMLで作品名と説明を作る',reading:'この回の完成例は、作品名と説明文を書いた後の画面です。今日はh1で作品名、pで説明の段落を作ります。1ページ目は完成例を見るだけ、2ページ目はエディタで場所を探し、3ページ目から入力します。画像や得点の処理は、次の回から少しずつ追加します。'}:l),...search,
  ...rescue,...maze,...PROJECT_COURSES.search.lessons.map(l=>({...l,title:l.number===4?'遊ぶ人のための機能を1つ追加する':l.title,goal:projectGoals[l.number-1]}))
 ]};
 export const PREVIOUS_PROGRAMMING_COURSE=firstEdition;
@@ -47,11 +48,11 @@ export const PAGE_PHASES=['見る','しくみ','作る','広げる','まとめ']
 export function programmingPages(lesson,{legacy=false}={}){
  const tabName={html:'HTML',css:'CSS',js:'JavaScript'},first=lesson.level===1&&lesson.number===1;
  return [
-  {title:'完成例を見て、今日作るものを知ろう',minutes:'5分',now:'完成例を見る時間です。まだエディタを開かず、コードも入力しません。',intro:first?'今日は、ゲームの作品名と遊び方の文章をHTMLで作ります。画像や得点の処理は、これからの回で少しずつ追加します。':lesson.goal,steps:first?['「完成例の画像」を見ます。','作品名と、遊び方の文章が画面のどこにあるか探します。','今日は作品名と説明文を作ることを確認し、「次のページ：しくみ」へ進みます。']:[`「${lesson.project}」の完成例の画像を見ます。`,`今回作ることを読み、完成例の中で「${lesson.goal}」に関係する場所を探します。`,'まだコードは入力しません。「次のページ：しくみ」で言葉とコードの場所を確認します。'],check:first?'作品名と遊び方の場所は見つかったかな？ 見つけたら次のページへ進もう。':'今日は何を作るかな？ 完成例の中で、その場所を確認してから次へ進もう。'},
-  {title:'エディタを開き、コードの場所を探そう',minutes:'5分',now:'ここでエディタを開きます。言葉とコードの場所を確かめるだけで、まだ書き換えません。',intro:lesson.reading,terms:lesson.terms,steps:['「エディタを別ウィンドウで開く」を押します。別のモニターへ窓を移して使えます。開けない場合は「画面内で開く」を使います。',`${[...new Set(lesson.edits.map(e=>tabName[e.tab]))].join('・')}タブを開き、下に示したコードと同じ行を見つけます。`,'言葉の説明と、コードの行を見比べます。idは要素に付ける名札です。JavaScriptがその名札で探すので、指定されたidは残します。','このページでは入力しません。場所が分かったら「次のページ：作る」へ進みます。'],check:'使うタブと、これから書き換えるコードの場所を見つけられたかな？'},
-  {title:'ここから入力！ 自分で機能を作ろう',minutes:'本編の目安10分（できたら次へ）',now:'ここからコードを入力します。1か所書く →「ゲームに反映」→ 自分の画面で確認、の順です。',intro:lesson.goal,edits:lesson.edits,steps:['エディタを開き、「入力前」と同じコードを探します。「入力するコード」を1か所ずつ自分で書きます。','「ゲームに反映」を押します。「エディタを開き、実際に自分で作る画面」で、変わった表示や操作を確かめます。','動かないときは、最後に入力した行の半角記号・引用符・括弧・idのつづりを見比べます。','示した変更を全部書いたら、今日の機能を試します。完成例の画面を操作しても、自分の作品は変わりません。'],check:'今日書いた行を示し、何が変わったか、自分の画面を動かして説明しよう。'},
+  {title:'完成例を見て、今日作るものを知ろう',minutes:'5分',now:'完成例を見る時間です。まだエディタを開かず、コードも入力しません。',intro:first?'今日は、ゲームの作品名とゲームの紹介文をHTMLで作ります。画像や得点の処理は、これからの回で少しずつ追加します。':lesson.goal,steps:first?['「完成例の画像」を見ます。','作品名と、ゲームの紹介文が画面のどこにあるか探します。','今日は作品名と説明文を作ることを確認し、「次のページ：しくみ」へ進みます。']:[`「${lesson.project}」の完成例の画像を見ます。`,`今回作ることを読み、完成例の中で「${lesson.goal}」に関係する場所を探します。`,'まだコードは入力しません。「次のページ：しくみ」で言葉とコードの場所を確認します。'],check:first?'作品名と紹介文の場所は見つかったかな？ 見つけたら次のページへ進もう。':'今日は何を作るかな？ 完成例の中で、その場所を確認してから次へ進もう。'},
+  {title:'エディタを開き、コードの場所を探そう',minutes:'5分',now:'ここでエディタを開きます。言葉とコードの場所を確かめるだけで、まだ書き換えません。',intro:lesson.reading,terms:lesson.terms,steps:['「エディタを別ウィンドウで開く」を押します。別のモニターへ窓を移して使えます。開けない場合は「画面内で開く」を使います。',`${[...new Set(lesson.edits.map(e=>tabName[e.tab]))].join('・')}タブを開き、下に示したコードと同じ行を見つけます。`,'言葉の説明と、コードの行を見比べます。idは要素に付ける名札です。後の処理やページ内リンクから探す目印になるので、教材で指定されたidは残します。','このページでは入力しません。場所が分かったら「次のページ：作る」へ進みます。'],check:'使うタブと、これから書き換えるコードの場所を見つけられたかな？'},
+  {title:'ここから入力！ 自分で機能を作ろう',minutes:'本編の目安10分（できたら次へ）',now:'ここからコードを入力します。1か所書く →「ゲームに反映」→ 自分の画面で確認、の順です。',intro:lesson.goal,edits:lesson.edits,verification:legacy?null:verificationFor(lesson),steps:['エディタを開き、「入力前」と同じコードを探します。「入力するコード」を1か所ずつ自分で書きます。','「ゲームに反映」を押します。「エディタを開き、実際に自分で作る画面」で、変わった表示や操作を確かめます。','動かないときは、最後に入力した行の半角記号・引用符・括弧・idのつづりを見比べます。','示した変更を全部書いたら、今日の機能を試します。完成例の画面を操作しても、自分の作品は変わりません。'],check:'今日書いた行を示し、何が変わったか、自分の画面を動かして説明しよう。'},
   {title:legacy?'条件を変えて比べよう':'動いた作品の全体を読み、自分で広げよう',minutes:legacy?'15〜25分':'基本実習30分＋発展0〜30分が目安',now:legacy?'条件を変えて試し、元へ戻します。':'いったん本編を保存します。全体のしくみを読み、基本実習へ。早くできたら発展課題へ進みます。',intro:legacy?'示した条件を変えて結果を比べます。':'ここからは、自分で構成を考えて書く時間です。HTML全体の説明→基本実習→テスト→発展課題、の順に進めます。',practice:!legacy,experiment:lesson.experiment,debug:lesson.debug,steps:legacy?['動くHTMLを保存します。','条件を変えて試し、元へ戻します。','不具合の原因を調べ、直した結果を見せます。']:['3ページ目の機能が動いたら、いったん本編のHTMLを保存します。','下の「全体を読もう」で、外側の構造と自分のHTMLを読みます。','基本実習を自分で作り、3つの完成条件を実際に試します。早くできたら発展課題へ進みます。','書いた機能とテスト結果を実習メモへ残します。さらに条件変更や不具合の練習もできます。'],check:legacy?'条件を変えた結果と直した行を説明しよう。':'基本実習で自分が書いた行を示し、完成条件をどう確かめたか説明しよう。発展に取り組んだ場合は、次に試すことも残そう。'},
-  {title:'保存して、作った仕組みを伝えよう',minutes:'10分',now:'作品とメモを保存します。先生に見せたら、緑色の「次の回へ進む」で新しい教材を始めます。',intro:'本編と実習で自分で作った機能・試した結果・直したことを残します。',steps:['実験で変えた行を戻し、自分の画面で今日の機能をもう一度試します。','本編のHTMLと、作ったミニ作品のHTMLをそれぞれ保存します。保存したファイルを別のブラウザ画面で開いて確かめます。','基本実習の完成条件を満たしたか、先生に作品で見せます。発展課題は取り組んだ内容も伝えます。下の振り返りに、書いたコード・試した結果・直したことを書き、「ふり返りメモを保存」を押します。','HTMLとメモを先生へ見せます。終わったら、この回の下の緑色のボタンで次の回へ進みます。'],check:lesson.question}
+  {title:'保存して、作った仕組みを伝えよう',minutes:'10分',now:'作品とメモを保存します。先生に見せたら、緑色の「次の回へ進む」で新しい教材を始めます。',intro:'本編と実習で自分で作った機能・試した結果・直したことを残します。',steps:['実験で一時的に変えた行があれば戻します。本編と基本実習の確認手順を、もう一度試します。','本編のHTMLと、作ったミニ作品のHTMLをそれぞれ保存します。保存したファイルを別のブラウザ画面で開いて確かめます。','基本実習の完成条件を満たしたか、先生に作品で見せます。発展課題は取り組んだ内容も伝えます。下の振り返りに、書いたコード・試した結果・直したことを書き、「ふり返りメモを保存」を押します。','HTMLとメモを先生へ見せます。終わったら、この回の下の緑色のボタンで次の回へ進みます。'],check:lesson.question}
  ];
 }
 if(PROGRAMMING_COURSE.lessons.length!==40)throw Error('Course needs 40 lessons');

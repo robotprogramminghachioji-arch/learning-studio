@@ -1,4 +1,4 @@
-import {practiceFor} from './programming-practice.js?v=b41f3f431cde';
+import {practiceFor} from './programming-practice.js?v=f17b6e57ee40';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=items=>'<ul>'+items.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';
 const outer=`<!doctype html>

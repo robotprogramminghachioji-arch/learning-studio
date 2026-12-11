@@ -17,7 +17,7 @@ export function mountDetachedEditor({openButton,inlineButton,getState,onCode,onA
   popup=window.open('editor.html?'+params,'learning-studio-editor-'+windowName,'popup=yes,width=1100,height=850,resizable=yes,scrollbars=yes');
   if(!popup){boundKey='';onStatus('別ウィンドウを開けませんでした。ブラウザでポップアップを許可して押し直すか、「画面内で開く」を使ってください。');return;}
   onOpen();openButton.textContent='↗ 別ウィンドウのエディタを表示';onStatus('エディタを別ウィンドウで開きました。窓をドラッグすると別のモニターへ移せます。スマホでは別タブになることがあります。');
-  poll=setInterval(()=>{if(popup?.closed){const state=getState(),latest=unsaved?.key===state?.key?unsaved.code:state&&boundKey===state.key?readCode(state.key):null;if(latest)onCode(latest);popup=null;boundKey='';clearInterval(poll);poll=null;openButton.textContent='↗ エディタを別ウィンドウで開く';onStatus('別ウィンドウを閉じました。下書きは保存されています。');}},500);
+  poll=setInterval(()=>{if(popup?.closed){const state=getState(),latest=unsaved?.key===state?.key?unsaved.code:state&&boundKey===state.key?readCode(state.key):null;if(latest)onCode(latest);popup=null;boundKey='';clearInterval(poll);poll=null;openButton.textContent='↗ エディタを別ウィンドウで開く';onStatus('別ウィンドウを閉じました。続けるときはエディタを開き直してください。');}},500);
  }
  const onMessage=event=>{
   const data=event.data;if(event.origin!==location.origin||event.source!==popup||data?.protocol!==EDITOR_PROTOCOL||data.session!==session)return;
