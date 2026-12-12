@@ -1,6 +1,6 @@
 import {ROBLOX_MEDIA,ROBLOX_COURSE} from './roblox-course-data.js?v=37b0fd0dfe39';
 import {robloxLesson} from './roblox-course.js?v=8ec62522c66b';
-import {assetUrl} from './asset-versions.js?v=35695601d0cf';
+import {assetUrl} from './asset-versions.js?v=59ab9a991d1a';
 import {mountPageNavigation} from './page-navigation.js?v=067885ce2b97';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=items=>`<ol class="roblox-instructions">${items.map(text=>`<li>${esc(text)}</li>`).join('')}</ol>`;

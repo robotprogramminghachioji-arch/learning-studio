@@ -206,26 +206,6 @@
       "sha256": "f1fecc3552a83a64f39eceb801781f380925a9f15fa4424bed31a8f3e500614f",
       "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
     },
-    "web40-search-01": {
-      "sourceHash": "40f99e035ab3",
-      "sha256": "bf249e97b6a04a122f332ee93a3f0736087bffcedac425cbd037d3a80fb4b72f",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
-    "web40-search-02": {
-      "sourceHash": "5eb5a94f984c",
-      "sha256": "a72be28228e487b097bf7061dcd0e58bc8d487bec32a1b3b32959f2d86765ca7",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
-    "web40-search-03": {
-      "sourceHash": "3e7b79777227",
-      "sha256": "2965bd593e193a0fb2e71ab53ae96953fee605f4a2ccef68e3ee384571ef2acf",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
-    "web40-search-04": {
-      "sourceHash": "01e9cd042228",
-      "sha256": "8ac74950c0c7f5277afa884da538ffeb1e635f551ba6babf1eebb4f6fa773bf9",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
     "web40-search-05": {
       "sourceHash": "242511b42569",
       "sha256": "fb0f7823598995617710881e47cc8e429b477505fe2733eaf28ff5dd6da4d687",
@@ -326,21 +306,6 @@
       "sha256": "2dcd31196d58f90c1eda85baa5790403447f30f2f40e209b4b3b1d7273337306",
       "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
     },
-    "web40-rescue-01": {
-      "sourceHash": "0ecedba425b6",
-      "sha256": "3baf901788a27062b0652186f33fbc32c353000a9299fa4d3d880c4995a9b5b8",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
-    "web40-rescue-02": {
-      "sourceHash": "dcfe41b34381",
-      "sha256": "e02c4e01fa7ad6382691725fe5774a141d0fbab1b616756bfc7cd47afcc2ab89",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
-    "web40-rescue-03": {
-      "sourceHash": "98e6eafc9e4d",
-      "sha256": "e02c4e01fa7ad6382691725fe5774a141d0fbab1b616756bfc7cd47afcc2ab89",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
     "web40-rescue-04": {
       "sourceHash": "460242091fcb",
       "sha256": "9649cf4c2691e3bd088e0751e329c7561d58db43cec950dcb081119b44ad8692",
@@ -364,26 +329,6 @@
     "web40-rescue-08": {
       "sourceHash": "e14775c70c88",
       "sha256": "f8ea6bf131f1833a54d24318a095fa4c24e4742638c50f4a2dea778785fcd0a8",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
-    "web40-maze-01": {
-      "sourceHash": "962d559be6fe",
-      "sha256": "b580b947125f3d52aad68d92f41cce53a2dc0c07879b5bd19cb9ccfa5292cd88",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
-    "web40-maze-02": {
-      "sourceHash": "16d0b3fce832",
-      "sha256": "b580b947125f3d52aad68d92f41cce53a2dc0c07879b5bd19cb9ccfa5292cd88",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
-    "web40-maze-03": {
-      "sourceHash": "513aea18f093",
-      "sha256": "6331cc1409ec98d521fc54dc0918f5e9d1ee503069248d995c2d8b255457d71a",
-      "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
-    },
-    "web40-maze-04": {
-      "sourceHash": "a5c5658326da",
-      "sha256": "8cc6a3c8ff91b156c8e8c7552c57bfb8691bed1525b199c87ecc738da94b174a",
       "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
     },
     "web40-maze-05": {
