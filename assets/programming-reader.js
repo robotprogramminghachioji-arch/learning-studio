@@ -1,7 +1,10 @@
-import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=75536c9d4f65';
-import {courseDocument} from './programming-preview.js?v=4c0546d99947';
+import {foundationsHtml} from './programming-foundations.js?v=313ea2354cef';
+import {assembleDocument} from './programming-document.js?v=6416e6803dfc';
+import {mountWritingSupport,FIRST_PLAY_HTML,FIRST_PLAY_CSS} from './programming-writing-support.js?v=0f5ccedf6afe';
+import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=e7fcb599c4df';
+import {courseDocument} from './programming-preview.js?v=07faeddb07e5';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
-import {practiceHtml} from './programming-practice-view.js?v=cf73446f225b';
+import {practiceHtml} from './programming-practice-view.js?v=8a2f0cbd80f8';
 import {mountDetachedEditor} from './programming-detached-editor.js?v=ea8a14c79a7f';
 import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=093c07af7da9';
 import {assetUrl} from './asset-versions.js?v=35695601d0cf';
@@ -25,9 +28,9 @@ function saveDraft(){if(!code)return;try{localStorage.setItem(storageKey(lesson.
 function previewGuidance(){
  const guides=[
   '1ページ目は本文の完成例を見ます。下は練習用コード、または前に保存したコードの表示です。まだ編集・操作する必要はありません。',
-  'エディタを開き、本文に示した行を探します。このページでは、まだ書き換えません。',
+  '先に本文の基本構造・タグ・閉じタグ・コメントを読みます。その後でエディタを開き、書く場所を探します。まだ書き換えません。',
   legacy?'コードを入力したら「ゲームに反映」を押します。本文の手順に沿って、下の画面を確認します。':'コードを1か所入力したら「ゲームに反映」を押します。本文の「入力後に試すこと」に沿って、下の画面を確認します。',
-  legacy?'条件を変える前にHTMLを保存します。本文の比較実験と不具合修正を試し、結果を確かめます。':'基本実習の課題と完成条件を読みます。ミニ作品を作る課題では、別ウィンドウの「白紙からミニ作品を作る」を使います。',
+  legacy?'条件を変える前にHTMLを保存します。本文の比較実験と不具合修正を試し、結果を確かめます。':'基本実習の課題と完成条件を読みます。ミニ作品を作る課題では、別ウィンドウの「ひな形でミニ作品を作る」を使います。',
   '本編と実習の動作を確認し、HTMLと振り返りメモを保存します。'
  ];
  $('previewGuide').textContent=guides[page-1];$('draftDetails').hidden=page===1;
@@ -52,6 +55,8 @@ function renderPage(){
  $('readingPosition').textContent=`レベル${lesson.level} 第${lesson.number}回 / 8 · ${page} / 5ページ`;$('pageMinutes').textContent=p.minutes;
  $('phaseNavigation').innerHTML=PAGE_PHASES.map((name,i)=>`<span ${page===i+1?'aria-current="step"':''}>${i+1} ${name}</span>`).join('');
  let html=`<aside class="now-task" aria-label="今すること"><strong>今すること｜${PAGE_PHASES[page-1]}</strong><p>${esc(p.now)}</p></aside><h2 tabindex="-1">${esc(p.title)}</h2><p>${esc(p.intro)}</p>`;
+ if(page===1&&!legacy&&lesson.level===1&&lesson.number===1)html+=`<section class="first-success"><h3>まず1分！ 押して、ねこを動かそう</h3><p>「ねこにおやつを届ける」を押すと、ねこが跳ねて文章が開きます。もう一度押すと閉じます。まず完成例で体験しましょう。</p>${FIRST_PLAY_HTML}<p>これはHTMLの開閉と、用意したCSSのアニメーションです。JavaScriptで得点を増やす仕組みとは別です。自分のミニ作品でも、第1回の4ページ目にあるひな形から試せます。</p><ol class="game-milestones"><li><strong>第1回：</strong>作品名と説明を作る。ミニ作品で開閉と動きを試す。</li><li><strong>第2〜4回：</strong>画像・見た目・変数による得点表示を作る。</li><li><strong>第5回：</strong>クリックで得点を増やす処理を書く。</li><li><strong>第6回：</strong>クリア判定とやり直しを書く。</li></ol></section>`;
+ if(page===2&&!legacy)html+=foundationsHtml(code,{first:lesson.level===1&&lesson.number===1});
  if(page===1)html+=`<figure class="result-picture"><strong class="example-label">完成例の画像</strong><img src="${esc(assetUrl('assets/programming-media/'+(lesson.mediaId||lesson.id)+'.webp'))}" alt="${esc(lesson.title+'：この回の変更後の完成例')}" width="900" loading="lazy"><figcaption>この回の変更後の完成例です。${esc(lesson.goal)} ${esc(captureNote(lesson))}</figcaption></figure>`;
  if(p.terms)html+=`<dl class="terms">${p.terms.map(t=>`<div class="term"><dt>${esc(t.word)}</dt><dd>${esc(t.meaning)}</dd></div>`).join('')}</dl>`;
  if(page===2)html+=`<section class="code-patch"><h3>エディタで探す場所（まだ入力しません）</h3><p>下と同じ行を探します。書き換えるコードは、次の「作る」ページで示します。</p>${codeBlock(lesson.edits[0].before)}</section>`;
@@ -67,8 +72,9 @@ function renderPage(){
   const noteKey=storageKey(lesson.id)+':practice';
   try{$('practiceNotes').value=localStorage.getItem(noteKey)||'';}catch{}
   $('practiceNotes').oninput=()=>{try{localStorage.setItem(noteKey,$('practiceNotes').value);$('practiceNotesStatus').textContent='実習メモをこのブラウザへ保存しました。';}catch{$('practiceNotesStatus').textContent='メモを保存できません。振り返りファイルへ書いて残してください。';}};
-  $('refreshStructure').onclick=()=>{collect();$('structureSource').textContent=code.html;};
+
  }
+ if($('refreshStructure'))$('refreshStructure').onclick=()=>{collect();$('structureSource').textContent=assembleDocument(code);$('bodySource').textContent=code.html;};
  if(page===5){
   try{$('reflection').value=localStorage.getItem(reflectionKey(lesson.id))||'';}catch{}
   $('reflection').oninput=()=>{try{localStorage.setItem(reflectionKey(lesson.id),$('reflection').value);$('reflectionStatus').textContent='振り返りを、このブラウザに下書き保存しました。';}catch{$('reflectionStatus').textContent='下書きを保存できません。メモをファイルで保存してください。';}};
@@ -114,6 +120,7 @@ function chooseLesson(next,initial=false){
 function download(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 function turnPage(direction){if(page+direction<1||page+direction>5)return;collect();saveDraft();page+=direction;renderPage();$('lessonArticle').querySelector('h2').focus({preventScroll:true});$('lessonArticle').scrollIntoView({block:'start'});}
 function init(){
+ const firstPlayStyle=document.createElement('style');firstPlayStyle.textContent=FIRST_PLAY_CSS.replace('assets/picture-games/sprites.png',assetUrl('assets/picture-games/sprites.png'));document.head.append(firstPlayStyle);
  if(!lesson){$('app').innerHTML='<section class="not-found"><h1>教材が見つかりません</h1><p>教材一覧に戻り、レベルと回を選び直してください。</p><a href="index.html">トップ画面へ</a></section>';return;}
  if(embedded){$('returnToLesson').hidden=true;$('brandHome').onclick=e=>{e.preventDefault();parent.postMessage({type:'learning-studio-close-games',destination:'home'},location.origin);};}
  $('projectChoices').innerHTML=PROJECT_CHOICES.map(p=>`<button type="button" class="project-choice" data-project="${p.key}"><img src="${esc(assetUrl('assets/programming-media/'+p.image+'.webp'))}" alt="${esc(p.title+'の完成例')}" width="300" height="230"><strong>${esc(p.title)}</strong><span>${esc(p.description)}</span><b>このゲームで作る →</b></button>`).join('');
@@ -127,6 +134,7 @@ function init(){
  $('changeProject').onclick=showPicker;
  document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{collect();lang=b.dataset.language;editorCode();});
  $('codeInput').oninput=()=>{collect();const saved=saveDraft();$('editorStatus').textContent=saved?'下書きを保存しました。画面を更新するには「ゲームに反映」を押します。':'下書きを保存できません。「HTMLを保存」でファイルへ残してください。';};$('applyCode').onclick=apply;
+ mountWritingSupport({container:$('inlineWritingSupport'),textarea:$('codeInput'),getLanguage:()=>lang,onChange:()=>$('codeInput').dispatchEvent(new Event('input',{bubbles:true}))});
  $('previousPage').onclick=()=>turnPage(-1);$('nextPage').onclick=()=>turnPage(1);
  $('downloadHtml').onclick=async()=>{collect();saveDraft();try{download(await courseDocument({...code}),fileId()+'.html','text/html;charset=utf-8');$('editorStatus').textContent='画像付きHTMLを保存しました。別の画面で開いて確かめましょう。';}catch{$('editorStatus').textContent='保存できませんでした。下書きは保持しています。';}};
  $('resetStarter').onclick=()=>{if(!confirm('この回の下書きを練習コードへ戻しますか？ 残したい作品は先にHTMLで保存してください。前の回の下書きは変わりません。'))return;code={...lesson.starter};editorCode();apply();};
