@@ -47,7 +47,7 @@ const checks={
   ['「ゲームに反映」を押すと、scoreに入れた数字が得点欄へ出ることを確かめます。','0を3へ変えた場合も試します。この回ではボタンのクリックで加点しません。'],
   ['「おやつを集める」を1回押し、0点から1点になることを確かめます。','3回押して3点になることを確かめます。クリアとやり直しは、次回に作ります。'],
   ['5回押すとクリアし、その後はボタンを押せないことを確かめます。','「やり直す」で0点に戻り、もう一度加点できることを確かめます。'],
-  ['自分で変えた作品名・説明・配色を画面で確認します。','目標を変えた場合は、遊び方とヒントの数も一致させます。'],
+  ['自分で変えた作品名・説明・配色を画面で確認します。','公園のおやつを押すたびに、ねこが近づき、次のおやつが別の場所に現れることを確かめます。目標を変えた場合は、遊び方の数も一致させます。'],
   ['0点・目標の1つ手前・クリア・やり直しを順に試します。','保存したHTMLを別の画面で開き、画像と操作が動くことを確かめます。']
  ],
  2:[
@@ -131,6 +131,8 @@ export function reviseSeries(rawLessons){
  });
 }
 export function upgradeAuthoredDraft(source,lesson){
+ const earlier=lesson.earlierRevisionCode;
+ if(earlier)for(const phase of ['solution','starter'])if(['html','css','js'].every(k=>source[k]===earlier[phase][k]))return clone(lesson[phase]);
  const next=clone(source);next.html=next.html.replaceAll('<p>'+oldIntro+'</p>','<p>'+newIntro+'</p>').replaceAll(oldMessage,'');
  const originals=lesson.previousCode;
  if(originals){

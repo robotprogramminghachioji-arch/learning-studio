@@ -1,4 +1,4 @@
-import {foundationsHtml} from './programming-foundations.js?v=313ea2354cef';
+import {foundationsHtml} from './programming-foundations.js?v=d92256da2bf1';
 import {practiceFor} from './programming-practice.js?v=156dd2373980';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=items=>'<ul>'+items.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';
