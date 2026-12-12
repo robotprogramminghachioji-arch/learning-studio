@@ -1,5 +1,5 @@
 import {assembleDocument} from './programming-document.js?v=6416e6803dfc';
-import {assetUrl} from './asset-versions.js?v=35695601d0cf';
+import {assetUrl} from './asset-versions.js?v=59ab9a991d1a';
 let imagePromise;
 export async function courseDocument(source){
  if(!imagePromise){imagePromise=Promise.all(['sprites','park','forest'].map(async name=>{

@@ -22,9 +22,16 @@ export const FIRST_PLAY_CSS=`.snack-surprise { padding: 16px; border: 2px solid 
 .snack-surprise[open] .surprise-cat { animation: snack-hop 600ms ease; }
 @keyframes snack-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-24px); } }
 @media (prefers-reduced-motion: reduce) { .snack-surprise[open] .surprise-cat { animation: none; } }`;
+const baseMiniCss='body { font-family: system-ui, sans-serif; padding: 16px; line-height: 1.8; }\nimg { max-width: 100%; height: auto; }\n';
+const oldEmptyScaffold='<main>\n  <!-- ここに、教材で指定された部品を追加します -->\n</main>';
 export function miniStarterFor(lesson){
  const first=lesson?.level===1&&lesson.number===1;
- return {html:first?`<main>\n  <h1>わたしの遊びの紹介</h1>\n  <p>ここに遊びの紹介を書きます。</p>\n  <!-- 下の開閉を試してから、文章や部品を変えましょう -->\n${FIRST_PLAY_HTML}\n  <!-- 2つ目のp、h2、ulとliは、部品を追加して作ります -->\n</main>`:'<main>\n  <!-- ここに、教材で指定された部品を追加します -->\n</main>',css:'body { font-family: system-ui, sans-serif; padding: 16px; line-height: 1.8; }\nimg { max-width: 100%; height: auto; }\n'+(first?FIRST_PLAY_CSS:''),js:''};
+ return {html:first?`<main>\n  <h1>わたしの遊びの紹介</h1>\n  <p>ここに遊びの紹介を書きます。</p>\n  <!-- 下の開閉を試してから、文章や部品を変えましょう -->\n${FIRST_PLAY_HTML}\n  <!-- 2つ目のp、h2、ulとliは、部品を追加して作ります -->\n</main>`:'<main>\n  <h1>ここにミニ作品のタイトル</h1>\n  <p>ここに作品の説明を書きます。</p>\n  <!-- この下に、教材で指定された部品を追加します -->\n</main>',css:baseMiniCss+(first?FIRST_PLAY_CSS:''),js:''};
+}
+export function miniCodeOrStarter(saved,lesson){
+ // Empty drafts and the exact former stock placeholder contain no learner work.
+ if(!saved||['html','css','js'].every(k=>!saved[k].trim())||(saved.html===oldEmptyScaffold&&saved.css===baseMiniCss&&!saved.js.trim()))return miniStarterFor(lesson);
+ return {...saved};
 }
 export function mountWritingSupport({container,textarea,getLanguage,onChange}){
  const doc=container.ownerDocument,box=doc.createElement('details');box.className='writing-support';

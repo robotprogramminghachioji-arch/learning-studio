@@ -1,13 +1,13 @@
 import {foundationsHtml} from './programming-foundations.js?v=313ea2354cef';
 import {assembleDocument} from './programming-document.js?v=6416e6803dfc';
-import {mountWritingSupport} from './programming-writing-support.js?v=0f5ccedf6afe';
+import {mountWritingSupport} from './programming-writing-support.js?v=14e534fc8315';
 import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=c9044489ed36';
-import {courseDocument} from './programming-preview.js?v=07faeddb07e5';
+import {courseDocument} from './programming-preview.js?v=c313d3cf7805';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
-import {practiceHtml} from './programming-practice-view.js?v=8a2f0cbd80f8';
+import {practiceHtml} from './programming-practice-view.js?v=fed7c08185a8';
 import {mountDetachedEditor} from './programming-detached-editor.js?v=ea8a14c79a7f';
 import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=093c07af7da9';
-import {assetUrl} from './asset-versions.js?v=35695601d0cf';
+import {assetUrl} from './asset-versions.js?v=59ab9a991d1a';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const query=new URLSearchParams(location.search),embedded=query.get('embedded')==='1'&&parent!==window;
