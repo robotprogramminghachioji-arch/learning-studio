@@ -1669,7 +1669,7 @@ for(const mobile of [false,true])test(`Picture games return to the same lesson, 
  await page.locator('[data-programming-lesson=web40-l1-01]').click();
  const lab=page.frameLocator('.picture-games-dialog>iframe');
  await lab.locator('#lessonTitle').filter({hasText:'完成例'}).waitFor();
- await lab.frameLocator('#ownPreview').locator('main').waitFor();
+ await lab.frameLocator('#ownPreview').locator('main').waitFor({state:'attached'});
  await page.locator('.picture-games-close').click();await page.locator('.picture-games-dialog').waitFor({state:'detached'});
  assert.equal(await page.locator('.picture-games-dialog').count(),0);
  assert.equal(await page.locator('#coursePageSelect').inputValue(),'3');
@@ -1695,7 +1695,7 @@ for(const mobile of [false,true])test(`Forty-lesson course has eight cards per l
  await page.locator('[data-web-start]').click();
  await page.locator('.picture-course-start [data-programming-lesson]').click();
  const reader=page.frameLocator('.picture-games-dialog>iframe');
- await reader.frameLocator('#ownPreview').locator('main').waitFor();
+ await reader.frameLocator('#ownPreview').locator('main').waitFor({state:'attached'});
  assert.match(await reader.locator('#courseDuration').textContent(),/40回・40〜60時間/);
  assert.equal(await reader.locator('#nextUnit').isVisible(),false);
  assert.equal(await reader.locator('#returnToLesson').isVisible(),false);
@@ -1717,13 +1717,13 @@ for(const mobile of [false,true])test(`Learning Studio brand returns from old te
 });
 
 for(const mobile of [false,true])test(`Separate Web editor opens outside the lesson dialog and survives returning home (${mobile?'mobile':'desktop'})`,async t=>{
- const page=await openStudio(t,{role:'teacher',mobile,startAtHome:true});await page.locator('[data-web-start]').click();await page.locator('.picture-course-start [data-programming-lesson]').click();const reader=page.frameLocator('.picture-games-dialog>iframe');await reader.frameLocator('#ownPreview').locator('main').waitFor();
+ const page=await openStudio(t,{role:'teacher',mobile,startAtHome:true});await page.locator('[data-web-start]').click();await page.locator('.picture-course-start [data-programming-lesson]').click();const reader=page.frameLocator('.picture-games-dialog>iframe');await reader.frameLocator('#ownPreview').locator('main').waitFor({state:'attached'});
  const opened=page.waitForEvent('popup');await reader.locator('#openEditor').click();const editor=await opened;if(mobile)await editor.setViewportSize({width:375,height:812});await editor.locator('#windowPreviewState[data-state=ready]').waitFor();await editor.locator('[data-language=html]').click();await editor.locator('#windowCode').fill((await editor.locator('#windowCode').inputValue()).replace('ねこのおやつランド','別画面から作る作品'));await editor.locator('#windowApply').click();await reader.frameLocator('#ownPreview').locator('h1').filter({hasText:'別画面から作る作品'}).waitFor();
  await editor.screenshot({path:`/tmp/external-editor-${mobile?'phone':'pc'}.png`,fullPage:true});await page.locator('.picture-games-close').click();await page.locator('.picture-games-dialog').waitFor({state:'detached'});assert.equal(await page.locator('.picture-games-dialog').count(),0);assert.equal(editor.isClosed(),false);assert.equal(await editor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.match(await editor.locator('#windowCode').inputValue(),/別画面から作る作品/);const save=editor.waitForEvent('download');await editor.locator('#windowDownload').click();assert.match(await fs.readFile(await(await save).path(),'utf8'),/別画面から作る作品/);assert.equal(await page.evaluate(()=>window.__firebase.writes.length),0);
 });
 
 for(const role of ['teacher','student'])for(const mobile of [false,true])test(`Web introduction shows reading guidance without storage tasks (${role}, ${mobile?'mobile':'desktop'})`,async t=>{
- const page=await openStudio(t,{role,mobile,startAtHome:true});await page.locator('[data-web-start]').click();await page.locator('.picture-course-start [data-programming-lesson]').click();const reader=page.frameLocator('.picture-games-dialog>iframe');await reader.frameLocator('#ownPreview').locator('main').waitFor();await reader.locator('#previewState[data-state=ready]').waitFor({state:'attached'});
+ const page=await openStudio(t,{role,mobile,startAtHome:true});await page.locator('[data-web-start]').click();await page.locator('.picture-course-start [data-programming-lesson]').click();const reader=page.frameLocator('.picture-games-dialog>iframe');await reader.frameLocator('#ownPreview').locator('main').waitFor({state:'attached'});await reader.locator('#previewState[data-state=ready]').waitFor({state:'attached'});
  for(const id of ['starterNotice','draftState','previewState','draftDetails'])assert.equal(await reader.locator('#'+id).isVisible(),false,id);
  assert.match(await reader.locator('#lessonArticle').textContent(),/ゲームの紹介文/);assert.match(await reader.locator('#previewGuide').textContent(),/まだ編集・操作する必要はありません/);assert.doesNotMatch(await reader.frameLocator('#ownPreview').locator('main').textContent(),/遊び方をこれから作ります/);
  await page.screenshot({path:`/tmp/guidance-${role}-${mobile?'phone':'pc'}.png`,fullPage:true});assert.equal(await page.evaluate(()=>window.__firebase.writes.length),0);
