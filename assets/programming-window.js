@@ -1,8 +1,8 @@
 import {miniAssignmentHtml} from './programming-mini-assignment.js?v=ffd8ce8fe978';
 import {miniStarterFor,miniCodeOrStarter,mountWritingSupport} from './programming-writing-support.js?v=14e534fc8315';
-import {programmingLesson,previousProgrammingLesson} from './programming-course.js?v=c9044489ed36';
-import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=093c07af7da9';
-import {courseDocument} from './programming-preview.js?v=c313d3cf7805';
+import {programmingLesson,previousProgrammingLesson} from './programming-course.js?v=a4bef9643249';
+import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=d3c150c9cb0c';
+import {courseDocument} from './programming-preview.js?v=701429c2ca48';
 import {validCode,copyCode,draftKey,readCode,writeCode,EDITOR_PROTOCOL} from './programming-editor-session.js?v=6b77791ca002';
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search),session=query.get('session');
 let legacy=query.get('edition')==='1',project=query.get('project')||'',lesson=(legacy?previousProgrammingLesson:programmingLesson)(query.get('lesson'),project);

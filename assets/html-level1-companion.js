@@ -1,4 +1,4 @@
-import {assetUrl} from './asset-versions.js?v=59ab9a991d1a';
+import {assetUrl} from './asset-versions.js?v=a85b2151c9f9';
 import {pageKey,requiredTask,pageRequirementsMet,learningState,unlockedThrough,pageStatus,mergeHistory} from './html-level1-progress.js?v=6870227eeca4';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
 import {mountPageNavigation} from './page-navigation.js?v=067885ce2b97';
@@ -6,8 +6,8 @@ import {doc,getDoc,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebas
 
 import {DEFAULT_WORKBOOK} from './workbook-defaults.js?v=95ab371178ef';
 import {validateWorkbook,questionKey} from './workbook-model.js?v=1fbf7052033a';
-import {mountWorkbookEditor} from './workbook-editor.js?v=b3d2f3f29571';
-import {renderDocumentPage,downloadWorkbookPdf} from './workbook-pdf.js?v=95a2e13e0be0';
+import {mountWorkbookEditor} from './workbook-editor.js?v=fc1b5c04a214';
+import {renderDocumentPage,downloadWorkbookPdf} from './workbook-pdf.js?v=e9fc04f71218';
 
 const escapeHtml = s => String(s??'').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const pad = n => String(n).padStart(2,'0');

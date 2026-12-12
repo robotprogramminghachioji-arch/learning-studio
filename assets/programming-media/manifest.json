@@ -462,13 +462,13 @@
       "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
     },
     "web40-copy-l1-07": {
-      "sourceHash": "5c08876667c4",
-      "sha256": "93799421be5fc298bd9b245841857df69e618f48794dd304b4c8613f330cb91d",
+      "sourceHash": "c171676e7391",
+      "sha256": "2744b41b3bc87ef898121f67b5d462b7f8599282b981c7a9bc1da59753987786",
       "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
     },
     "web40-copy-l1-08": {
-      "sourceHash": "3798c91e6681",
-      "sha256": "40daa9b02527a50f0c55a4324bd33cf6301e7005fc0aa4dc3128a34617b474d5",
+      "sourceHash": "f29d257dfb9a",
+      "sha256": "42bec7dacb9cb162e117453546730c12327ec37cd6829859ba297a9d2f121f4f",
       "capture": "完成コードを実行し、教材の確認操作・比較実験を行った状態"
     },
     "web40-copy-l2-01": {
@@ -577,16 +577,16 @@
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-l1-07": {
-      "sourceHash": "5c08876667c4",
-      "sha256": "f9b7e274137e71b7a5f3528a7e21277aa84fc955a74dbf70ff5820b73c8a2fa2",
+      "sourceHash": "c171676e7391",
+      "sha256": "1b8b99690d4d08ca448c7f168ab06003f02f375250c838934dcdabf9182e1947",
       "title": "自分の工夫",
       "concept": "組み合わせ",
       "detail": "説明・配色・ルール",
       "capture": "実行画面の該当部分と、今回学ぶ機能の説明"
     },
     "web40-l1-08": {
-      "sourceHash": "3798c91e6681",
-      "sha256": "efd00697e4250452cc5646dbc849c6da90bc9e9a5dcb666873fff3aeff8d7ddd",
+      "sourceHash": "f29d257dfb9a",
+      "sha256": "e11c2170d3283b4d2fd48d83af6e3ced58bea6c52ebbcf274697318e88323c31",
       "title": "試して発表",
       "concept": "テスト",
       "detail": "保存して伝える",

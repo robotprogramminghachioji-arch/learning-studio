@@ -1,4 +1,4 @@
-import {assetUrl} from './asset-versions.js?v=59ab9a991d1a';
+import {assetUrl} from './asset-versions.js?v=a85b2151c9f9';
 let ready;
 const scripts=new Map();
 function script(file){

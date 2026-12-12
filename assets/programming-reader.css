@@ -11,3 +11,35 @@
 #levelOneGame{display:block;width:100%;height:900px;min-height:360px;border:1px solid #c7d7e5;border-radius:12px;background:#fff}#levelOneGameStatus{font-size:12px;color:#4f6580}.game-instructions{padding:12px;background:#e9f5eb;border-left:4px solid #3e8252;border-radius:8px}
 
 .today-example{margin:22px 0;padding:16px;border:2px solid #6a9fc1;border-radius:12px;background:#f0f7ff;font-size:14px}.today-example h3{font-size:19px;line-height:1.6;margin:0 0 10px}.example-target{margin:12px 0;padding:14px;border:1px solid #b5cadd;border-radius:10px;background:#fff}.example-target h4{margin:0 0 8px;font-size:15px}.example-quote{padding:10px;border-left:4px solid #367b62;background:#f0f8ef;font-weight:bold;font-size:17px}.example-quote.example-title{font-size:22px}.provided-note{padding:12px;background:#e7edf6;border-radius:8px;font-size:13px}
+
+.html-scope-example{padding:12px;border:2px solid #7ca6bf;border-radius:12px;background:#fff}.course-print-tools{max-width:1000px;margin:20px auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.course-print-tools span,.course-print-tools p{font-size:13px}.course-print-tools p{flex-basis:100%;margin:0}#programmingPrintPages{display:none}
+.course-print-tools label{display:flex;align-items:center;gap:8px;font-size:13px;flex-basis:100%}.course-print-tools input{width:18px;height:18px}
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ body{background:#fff;color:#111}
+ body:has(#programmingPrintPages)>:not(#programmingPrintPages){display:none!important}
+ #programmingPrintPages{display:block!important;font-size:10pt;line-height:1.55}
+ #programmingPrintPages .programming-print-page{margin-bottom:6mm}
+ #programmingPrintPages article,#programmingPrintPages section,#programmingPrintPages aside,#programmingPrintPages figure,#programmingPrintPages details{overflow:visible;max-height:none;box-shadow:none}
+ #programmingPrintPages h2{font-size:17pt;margin:8mm 0 4mm}
+ #programmingPrintPages h3{font-size:13pt}
+ #programmingPrintPages h4{font-size:11pt;margin:4mm 0 2mm}
+ #programmingPrintPages h2,#programmingPrintPages h3,#programmingPrintPages h4,#programmingPrintPages summary{break-after:avoid}
+ #programmingPrintPages p,#programmingPrintPages li{font-size:10pt;line-height:1.55}
+ #programmingPrintPages p{margin:2mm 0}
+ #programmingPrintPages pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;overflow:visible;background:#f4f4f4;color:#111;font-size:9pt;line-height:1.5;padding:3mm;margin:2mm 0;border:1px solid #ccc}
+ #programmingPrintPages code{font-size:9pt}
+ #programmingPrintPages img{display:block;width:auto;max-width:100%;height:auto;max-height:110mm;object-fit:contain}
+ #programmingPrintPages .document-root>div,#programmingPrintPages .tag-map{display:block}
+ #programmingPrintPages .tag-map>div{break-inside:avoid;margin:2mm 0}
+ #programmingPrintPages .now-task,#programmingPrintPages .self-check{padding:3mm;margin:4mm 0}
+ #programmingPrintPages .html-foundations,#programmingPrintPages .first-success,#programmingPrintPages .practice-basic,#programmingPrintPages .practice-stretch{padding:3mm;border:1px solid #aaa;background:#fff}
+ #programmingPrintPages .code-patch,#programmingPrintPages .experiment,#programmingPrintPages .debug,#programmingPrintPages .practice-record{padding:3mm;margin:4mm 0}
+ #programmingPrintPages .mini-tab-link{display:none}
+ #programmingPrintPages summary{list-style:none;font-weight:bold;margin:3mm 0}
+ #programmingPrintPages .print-heading{font-size:9pt;border-bottom:1px solid #777;padding-bottom:3mm;margin-top:5mm;break-after:avoid}
+ #programmingPrintPages .print-closing{break-inside:avoid}
+ #programmingPrintPages .print-memo{min-height:20mm;border:1px solid #aaa;padding:2mm;margin:3mm 0;background:repeating-linear-gradient(#fff,#fff 7mm,#ddd 7mm,#ddd 7.2mm)}
+ #programmingPrintPages .print-written-note{white-space:pre-wrap;overflow-wrap:anywhere;min-height:25mm;border:1px solid #aaa;padding:3mm}
+ #programmingPrintPages *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
