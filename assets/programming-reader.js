@@ -1,7 +1,7 @@
 import {foundationsHtml} from './programming-foundations.js?v=313ea2354cef';
 import {assembleDocument} from './programming-document.js?v=6416e6803dfc';
-import {mountWritingSupport,FIRST_PLAY_HTML,FIRST_PLAY_CSS} from './programming-writing-support.js?v=0f5ccedf6afe';
-import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=aa4de5914f08';
+import {mountWritingSupport} from './programming-writing-support.js?v=0f5ccedf6afe';
+import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=c9044489ed36';
 import {courseDocument} from './programming-preview.js?v=07faeddb07e5';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
 import {practiceHtml} from './programming-practice-view.js?v=8a2f0cbd80f8';
@@ -46,7 +46,13 @@ function showOwnScreen(){const panel=$('ownScreenPanel');panel.open=true;panel.s
 function showLesson(){ $('ownScreenPanel').open=false;$('lessonArticle').querySelector('h2').focus({preventScroll:true});$('lessonArticle').scrollIntoView({block:'start'});}
 const codeBlock=text=>'<pre><code>'+esc(text)+'</code></pre>';
 function patches(edits){const names={html:'HTML',css:'CSS',js:'JavaScript'};return edits.map(e=>`<section class="code-patch"><h3>${names[e.tab]}タブ</h3><p>${esc(e.why||'同じ場所を探し、入力前と入力後を見比べます。')}</p><p class="code-label">入力前：ここを探す</p>${codeBlock(e.before)}<p class="code-label">入力するコード（例）</p>${e.after?codeBlock(e.after):'<p>この部分を削除します。外側の囲みは残してください。</p>'}</section>`).join('');}
+function firstLessonImageGuide(l){
+ const sample=document.createElement('template');sample.innerHTML=l.solution.html;
+ const title=sample.content.querySelector('h1').textContent,intro=sample.content.querySelector('main>p:not([id])').textContent,provided=sample.content.querySelector('#instructions').textContent;
+ return `<section class="today-example" aria-labelledby="todayExampleTitle"><h3 id="todayExampleTitle">画像のどこを見る？ 今日作る2か所</h3><p>下の画像では、上から「作品名」「新しく追加する紹介文」「用意済みの案内」の順に並んでいます。今日作るのは①と②です。</p><div class="example-target"><h4>① 作品名：ゲームの名前</h4><p class="example-quote example-title">${esc(title)}</p><p>画像のいちばん上にある、大きな文字です。3ページ目で、<code>h1</code>タグの中を自分の作品名に変えます。</p></div><div class="example-target"><h4>② 紹介文：どんなゲームかを伝える文章</h4><p class="example-quote">${esc(intro)}</p><p>作品名のすぐ下にある1行です。3ページ目で、<code>p</code>タグを1つ追加して書きます。</p></div><p class="provided-note"><strong>その下の「${esc(provided)}」は、最初から用意してある案内です。この回では残します。</strong></p></section>`;
+}
 function captureNote(l){
+ if(l.level===1&&l.number===1)return '作品名と紹介文を書いた後の表示です。第1回の自分のコードでは、まだ得点は増えません。';
  if(l.level===1&&l.number===4)return '画像は、4ページ目の比較実験でscoreの初期値を3にした状態です。本編の入力直後は0点です。';
  if(l.level===1&&l.number<=3)return '作品名・紹介文・画像・見た目など、今日作る部分を見比べます。まだ得点を増やす処理はありません。';
  if(l.level===1&&l.number===5)return '画像はボタンを2回押した状態です。反映直後は0点から始まります。';
@@ -58,9 +64,10 @@ function renderPage(){
  $('readingPosition').textContent=`レベル${lesson.level} 第${lesson.number}回 / 8 · ${page} / 5ページ`;$('pageMinutes').textContent=p.minutes;
  $('phaseNavigation').innerHTML=PAGE_PHASES.map((name,i)=>`<span ${page===i+1?'aria-current="step"':''}>${i+1} ${name}</span>`).join('');
  let html=`<aside class="now-task" aria-label="今すること"><strong>今すること｜${PAGE_PHASES[page-1]}</strong><p>${esc(p.now)}</p></aside><h2 tabindex="-1">${esc(p.title)}</h2><p>${esc(p.intro)}</p>`;
- if(page===1&&!legacy&&lesson.level===1&&lesson.number===1)html+=`<section class="first-success"><h3>まず1分！ 押して、ねこを動かそう</h3><p>「ねこにおやつを届ける」を押すと、ねこが跳ねて文章が開きます。もう一度押すと閉じます。まず完成例で体験しましょう。</p>${FIRST_PLAY_HTML}<p>これはHTMLの開閉と、用意したCSSのアニメーションです。JavaScriptで得点を増やす仕組みとは別です。下の「ひな形で試す」から、今すぐ別タブで動かせます。試したら教材に戻り、次のページで構造を学びます。</p><p><a class="first-mini-link" href="editor.html?lesson=web40-l1-01&amp;work=mini&amp;from=intro" target="_blank" rel="noopener noreferrer">ひな形で試す ↗</a></p><ol class="game-milestones"><li><strong>第1回：</strong>作品名と説明を作る。ミニ作品で開閉と動きを試す。</li><li><strong>第2〜4回：</strong>画像・見た目・変数による得点表示を作る。</li><li><strong>第5回：</strong>クリックで得点を増やす処理を書く。</li><li><strong>第6回：</strong>クリア判定とやり直しを書く。</li></ol></section>`;
+ if(page===1&&!legacy&&lesson.level===1&&lesson.number===1)html+=`<section class="first-success"><h3>これから作るゲームで遊んでみよう</h3><p class="game-instructions">${esc(p.openingTask)}</p><strong class="example-label">レベル1で作るゲームの完成例</strong><p id="levelOneGameStatus" role="status">完成ゲームを準備しています…</p><iframe id="levelOneGame" title="レベル1で作るゲームの完成例" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><p>これは第8回まで学んだ後の完成例です。<strong>今日、自分で作るのは作品名と紹介文です。</strong>画像・得点・クリック・クリアの仕組みを、これから順番に作ります。</p><ol class="game-milestones"><li><strong>第1回：</strong>完成ゲームで遊び、作品名と説明を作る。</li><li><strong>第2〜4回：</strong>画像・見た目・変数による得点表示を作る。</li><li><strong>第5回：</strong>クリックで得点を増やす処理を書く。</li><li><strong>第6回：</strong>クリア判定とやり直しを書く。</li></ol></section>`;
  if(page===2&&!legacy)html+=foundationsHtml(code,{first:lesson.level===1&&lesson.number===1});
- if(page===1)html+=`<figure class="result-picture"><strong class="example-label">完成例の画像</strong><img src="${esc(assetUrl('assets/programming-media/'+(lesson.mediaId||lesson.id)+'.webp'))}" alt="${esc(lesson.title+'：この回の変更後の完成例')}" width="900" loading="lazy"><figcaption>この回の変更後の完成例です。${esc(lesson.goal)} ${esc(captureNote(lesson))}</figcaption></figure>`;
+ if(page===1&&!legacy&&lesson.level===1&&lesson.number===1)html+=firstLessonImageGuide(lesson);
+ if(page===1)html+=`<figure class="result-picture"><strong class="example-label">${!legacy&&lesson.level===1&&lesson.number===1?'今日作る部分の完成例の画像（作品名と紹介文）':'完成例の画像'}</strong><img src="${esc(assetUrl('assets/programming-media/'+(lesson.mediaId||lesson.id)+'.webp'))}" alt="${esc(lesson.title+'：この回の変更後の完成例')}" width="900" loading="lazy"><figcaption>この回の変更後の完成例です。${esc(lesson.goal)} ${esc(captureNote(lesson))}</figcaption></figure>`;
  if(p.terms)html+=`<dl class="terms">${p.terms.map(t=>`<div class="term"><dt>${esc(t.word)}</dt><dd>${esc(t.meaning)}</dd></div>`).join('')}</dl>`;
  if(page===2)html+=`<section class="code-patch"><h3>エディタで探す場所（まだ入力しません）</h3><p>下と同じ行を探します。書き換えるコードは、次の「作る」ページで示します。</p>${codeBlock(lesson.edits[0].before)}</section>`;
  html+='<ol class="page-tasks">'+p.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
@@ -70,7 +77,9 @@ function renderPage(){
  if(p.experiment){const e=p.experiment,b=p.debug;html+=`<section class="experiment"><h3>さらに、条件を変えて比べよう</h3><p>${esc(e.predict)}</p><p>変える行（上 → 下）</p>${codeBlock(e.from+'\n↓\n'+(e.to||'（この部分を削除）'))}<details><summary>試した結果と比べる</summary><p>${esc(e.result)}</p></details></section><section class="debug"><h3>不具合を直す練習</h3><p>保存してから、この1か所だけを一時的に変えます。試した後は元へ戻しましょう。</p>${codeBlock(b.from+'\n↓\n'+(b.to||'（この部分を削除）'))}<p><strong>起きる症状：</strong>${esc(b.symptom)}</p><details><summary>原因と直し方のヒント</summary><p>${esc(b.fix)}</p></details></section>`;}
  html+=`<section class="self-check"><h3>${page===1?'次へ進む前に':'できたことを確かめよう'}</h3><p>${esc(p.check)}</p></section>`;
  if(page===5){html+=`<section class="reflection"><label for="reflection">自分が書いたコード・試した結果・直したこと<textarea id="reflection" maxlength="6000"></textarea></label><p id="reflectionStatus" role="status"></p><button id="saveReflection" type="button">ふり返りメモを保存</button></section>`;if(lesson.source)html+=`<p><a href="${esc(lesson.source.url)}" target="_blank" rel="noopener noreferrer">${esc(lesson.source.title)}</a></p>`;}
- $('lessonArticle').innerHTML=html;editorTools.hidden=false;const toolsPlace=page===2?$('lessonArticle').querySelector('.html-foundations'):$('lessonArticle').querySelector('.page-tasks');(toolsPlace||$('lessonArticle').lastElementChild).after(editorTools);
+ $('lessonArticle').innerHTML=html;
+ const completeGame=$('levelOneGame');if(completeGame){courseDocument({...programmingLesson('web40-l1-08').solution}).then(doc=>{if(!completeGame.isConnected)return;completeGame.onload=()=>{if(completeGame.isConnected)$('levelOneGameStatus').textContent='遊び方を読み、下のゲームで試しましょう。';};completeGame.srcdoc=doc;}).catch(()=>{if(completeGame.isConnected)$('levelOneGameStatus').textContent='完成ゲームを読み込めませんでした。ページを読み込み直してください。';});}
+ editorTools.hidden=false;const toolsPlace=page===2?$('lessonArticle').querySelector('.html-foundations'):$('lessonArticle').querySelector('.page-tasks');(toolsPlace||$('lessonArticle').lastElementChild).after(editorTools);
  if(p.practice){
   const noteKey=storageKey(lesson.id)+':practice';
   try{$('practiceNotes').value=localStorage.getItem(noteKey)||'';}catch{}
@@ -123,7 +132,7 @@ function chooseLesson(next,initial=false){
 function download(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 function turnPage(direction){if(page+direction<1||page+direction>5)return;collect();saveDraft();page+=direction;renderPage();$('lessonArticle').querySelector('h2').focus({preventScroll:true});$('lessonArticle').scrollIntoView({block:'start'});}
 function init(){
- const firstPlayStyle=document.createElement('style');firstPlayStyle.textContent=FIRST_PLAY_CSS.replace('assets/picture-games/sprites.png',assetUrl('assets/picture-games/sprites.png'));document.head.append(firstPlayStyle);
+
  if(!lesson){$('app').innerHTML='<section class="not-found"><h1>教材が見つかりません</h1><p>教材一覧に戻り、レベルと回を選び直してください。</p><a href="index.html">トップ画面へ</a></section>';return;}
  if(embedded){$('returnToLesson').hidden=true;$('brandHome').onclick=e=>{e.preventDefault();parent.postMessage({type:'learning-studio-close-games',destination:'home'},location.origin);};}
  $('projectChoices').innerHTML=PROJECT_CHOICES.map(p=>`<button type="button" class="project-choice" data-project="${p.key}"><img src="${esc(assetUrl('assets/programming-media/'+p.image+'.webp'))}" alt="${esc(p.title+'の完成例')}" width="300" height="230"><strong>${esc(p.title)}</strong><span>${esc(p.description)}</span><b>このゲームで作る →</b></button>`).join('');
@@ -142,7 +151,7 @@ function init(){
  $('previousPage').onclick=()=>turnPage(-1);$('nextPage').onclick=()=>turnPage(1);
  $('downloadHtml').onclick=async()=>{collect();saveDraft();try{download(await courseDocument({...code}),fileId()+'.html','text/html;charset=utf-8');$('editorStatus').textContent='画像付きHTMLを保存しました。別の画面で開いて確かめましょう。';}catch{$('editorStatus').textContent='保存できませんでした。下書きは保持しています。';}};
  $('resetStarter').onclick=()=>{if(!confirm('この回の下書きを練習コードへ戻しますか？ 残したい作品は先にHTMLで保存してください。前の回の下書きは変わりません。'))return;code={...lesson.starter};editorCode();apply();};
- window.addEventListener('message',e=>{const frame=[$('ownPreview'),$('sampleFrame')].find(f=>e.source===f.contentWindow);if(!frame||e.origin!=='null'||!['course-preview-height','picture-game-height'].includes(e.data?.type))return;const height=Number(e.data.height);if(Number.isFinite(height))frame.style.height=Math.max(300,Math.min(1800,height))+'px';});
+ window.addEventListener('message',e=>{const frame=[$('ownPreview'),$('sampleFrame'),$('levelOneGame')].find(f=>f&&e.source===f.contentWindow);if(!frame||e.origin!=='null'||!['course-preview-height','picture-game-height'].includes(e.data?.type))return;const height=Number(e.data.height);if(Number.isFinite(height))frame.style.height=Math.max(300,Math.min(1800,height))+'px';});
  floating=mountFloatingEditor({container:$('app'),windowEl:$('courseEditor'),openButton:$('openInlineEditor'),header:$('courseHeader'),buttonLabels:{show:'画面内のエディタを表示',open:'画面内で開く'}});floating.hide({focus:false});
  external=mountDetachedEditor({openButton:$('openEditor'),inlineButton:$('openInlineEditor'),getState:()=>code?{id:lesson.id,project:(!legacy&&lesson.level===5?project:''),legacy,key:storageKey(lesson.id),inlineActive:!$('courseEditor').hidden,code:{...code}}:null,onCode:value=>{code={...value};editorCode();},onApply:apply,onOpen:()=>floating.hide({focus:false}),onStatus:message=>{$('externalEditorState').textContent=message;}});
  chooseLesson(lesson,true);

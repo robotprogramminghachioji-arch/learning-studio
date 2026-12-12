@@ -2,4 +2,4 @@
 
 .writing-support{margin:16px 0;padding:12px;border:1px solid #80a7c2;border-radius:10px;background:#eef7ff;color:#203e55}.writing-support summary{cursor:pointer;font-weight:bold;font-size:14px}.writing-support p,.writing-support label{font-size:13px}.writing-support select{display:block;font:inherit;max-width:100%;width:100%;min-height:44px;margin:8px 0;padding:8px}.support-actions{display:flex;gap:8px;flex-wrap:wrap}.support-actions button{font-size:12px}.writing-support pre{padding:12px;background:#17354b;color:white;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.8 monospace}
 
-[hidden]{display:none!important}body[data-first-trial] .window-workbench{display:block;max-width:800px;margin:auto}body[data-first-trial] .window-workbench>section:first-child,body[data-first-trial] .work-modes,body[data-first-trial] #workDescription,body[data-first-trial] .window-help,body[data-first-trial] #windowBackToCode{display:none}body[data-first-trial] #windowPreview{height:520px}body[data-first-trial] #windowLesson{font-size:24px}
+[hidden]{display:none!important}
