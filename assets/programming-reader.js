@@ -1,7 +1,7 @@
 import {foundationsHtml} from './programming-foundations.js?v=313ea2354cef';
 import {assembleDocument} from './programming-document.js?v=6416e6803dfc';
 import {mountWritingSupport,FIRST_PLAY_HTML,FIRST_PLAY_CSS} from './programming-writing-support.js?v=0f5ccedf6afe';
-import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=aa4de5914f08';
+import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=9548d617f2d7';
 import {courseDocument} from './programming-preview.js?v=07faeddb07e5';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
 import {practiceHtml} from './programming-practice-view.js?v=8a2f0cbd80f8';
@@ -58,7 +58,7 @@ function renderPage(){
  $('readingPosition').textContent=`レベル${lesson.level} 第${lesson.number}回 / 8 · ${page} / 5ページ`;$('pageMinutes').textContent=p.minutes;
  $('phaseNavigation').innerHTML=PAGE_PHASES.map((name,i)=>`<span ${page===i+1?'aria-current="step"':''}>${i+1} ${name}</span>`).join('');
  let html=`<aside class="now-task" aria-label="今すること"><strong>今すること｜${PAGE_PHASES[page-1]}</strong><p>${esc(p.now)}</p></aside><h2 tabindex="-1">${esc(p.title)}</h2><p>${esc(p.intro)}</p>`;
- if(page===1&&!legacy&&lesson.level===1&&lesson.number===1)html+=`<section class="first-success"><h3>まず1分！ 押して、ねこを動かそう</h3><p>「ねこにおやつを届ける」を押すと、ねこが跳ねて文章が開きます。もう一度押すと閉じます。まず完成例で体験しましょう。</p>${FIRST_PLAY_HTML}<p>これはHTMLの開閉と、用意したCSSのアニメーションです。JavaScriptで得点を増やす仕組みとは別です。下の「ひな形で試す」から、今すぐ別タブで動かせます。試したら教材に戻り、次のページで構造を学びます。</p><p><a class="first-mini-link" href="editor.html?lesson=web40-l1-01&amp;work=mini&amp;from=intro" target="_blank" rel="noopener noreferrer">ひな形で試す ↗</a></p><ol class="game-milestones"><li><strong>第1回：</strong>作品名と説明を作る。ミニ作品で開閉と動きを試す。</li><li><strong>第2〜4回：</strong>画像・見た目・変数による得点表示を作る。</li><li><strong>第5回：</strong>クリックで得点を増やす処理を書く。</li><li><strong>第6回：</strong>クリア判定とやり直しを書く。</li></ol></section>`;
+ if(page===1&&!legacy&&lesson.level===1&&lesson.number===1)html+=`<section class="first-success"><h3>まず押して、ねこを動かそう</h3><p>${esc(p.openingTask)}</p>${FIRST_PLAY_HTML}<p>これはHTMLの開閉と、用意したCSSのアニメーションです。JavaScriptで得点を増やす仕組みとは別です。このページで動きを試したら、次のページで構造を学びます。</p><ol class="game-milestones"><li><strong>第1回：</strong>作品名と説明を作る。ミニ作品で開閉と動きを試す。</li><li><strong>第2〜4回：</strong>画像・見た目・変数による得点表示を作る。</li><li><strong>第5回：</strong>クリックで得点を増やす処理を書く。</li><li><strong>第6回：</strong>クリア判定とやり直しを書く。</li></ol></section>`;
  if(page===2&&!legacy)html+=foundationsHtml(code,{first:lesson.level===1&&lesson.number===1});
  if(page===1)html+=`<figure class="result-picture"><strong class="example-label">完成例の画像</strong><img src="${esc(assetUrl('assets/programming-media/'+(lesson.mediaId||lesson.id)+'.webp'))}" alt="${esc(lesson.title+'：この回の変更後の完成例')}" width="900" loading="lazy"><figcaption>この回の変更後の完成例です。${esc(lesson.goal)} ${esc(captureNote(lesson))}</figcaption></figure>`;
  if(p.terms)html+=`<dl class="terms">${p.terms.map(t=>`<div class="term"><dt>${esc(t.word)}</dt><dd>${esc(t.meaning)}</dd></div>`).join('')}</dl>`;

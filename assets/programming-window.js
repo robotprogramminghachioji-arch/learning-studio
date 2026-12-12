@@ -1,11 +1,10 @@
 import {miniStarterFor,mountWritingSupport} from './programming-writing-support.js?v=0f5ccedf6afe';
-import {programmingLesson,previousProgrammingLesson} from './programming-course.js?v=aa4de5914f08';
+import {programmingLesson,previousProgrammingLesson} from './programming-course.js?v=9548d617f2d7';
 import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=093c07af7da9';
 import {courseDocument} from './programming-preview.js?v=07faeddb07e5';
 import {validCode,copyCode,draftKey,readCode,writeCode,EDITOR_PROTOCOL} from './programming-editor-session.js?v=6b77791ca002';
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search),session=query.get('session');
 let legacy=query.get('edition')==='1',project=query.get('project')||'',lesson=(legacy?previousProgrammingLesson:programmingLesson)(query.get('lesson'),project);
-const firstTrial=query.get('work')==='mini'&&query.get('from')==='intro'&&!legacy&&lesson?.level===1&&lesson?.number===1;
 let key,code,starter,lang='html',mode='main',renderId=0,host=window.opener,connected=false,editedBeforeConnect=false;
 const activeKey=()=>key+(mode==='mini'?':mini':'');
 function tell(type,extra={}){if(host&&!host.closed&&session)host.postMessage({protocol:EDITOR_PROTOCOL,session,type,key,...extra},location.origin);}
@@ -19,16 +18,15 @@ function download(text,name){const url=URL.createObjectURL(new Blob([text],{type
 function init(){
  if(!lesson){$('windowLesson').textContent='教材が見つかりません';$('windowGoal').textContent='教材の「エディタを別ウィンドウで開く」から開き直してください。';document.querySelector('.window-workbench').hidden=true;return;}
  setLesson(lesson);
- if(query.get('work')==='mini'){mode='mini';code=firstTrial?miniStarterFor(lesson):readCode(activeKey())||miniStarterFor(lesson);lang='html';showCode();apply(false,!firstTrial);$('mainWork').hidden=true;$('returnInline').hidden=true;$('windowLesson').textContent='ミニ作品｜'+$('windowLesson').textContent;$('windowGoal').textContent='ひな形を動かし、タグの部品を追加して作る練習です。課題と完成条件は、教材の4ページ目で確認してください。';}
- if(firstTrial){document.body.dataset.firstTrial='true';document.querySelector('header strong').textContent='Learning Studio｜ひな形の体験';$('windowLesson').textContent='ねこのひな形を試す';$('windowGoal').textContent='「ねこにおやつを届ける」を押して、動きと開閉を試します。コードの編集は、教材で構造を学んでから進めます。この体験では用意したひな形を表示し、自分の下書きは変更しません。';$('backToCourse').textContent='教材に戻る';}
- $('hostState').textContent=firstTrial?'教材の1ページ目は、元のタブに残っています。試したら上の「教材に戻る」を押します。':'教材と並べて使えます。教材を閉じても、この窓で編集・保存を続けられます。';
+ if(query.get('work')==='mini'){mode='mini';code=readCode(activeKey())||miniStarterFor(lesson);lang='html';showCode();apply(false);$('mainWork').hidden=true;$('returnInline').hidden=true;$('windowLesson').textContent='ミニ作品｜'+$('windowLesson').textContent;$('windowGoal').textContent='ひな形を動かし、タグの部品を追加して作る練習です。課題と完成条件は、教材の4ページ目で確認してください。';}
+ $('hostState').textContent='教材と並べて使えます。教材を閉じても、この窓で編集・保存を続けられます。';
  document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{collect();save();lang=b.dataset.language;showCode();});$('windowCode').oninput=()=>{if(!connected)editedBeforeConnect=true;collect();save();};$('windowApply').onclick=()=>apply();
  mountWritingSupport({container:$('windowWritingSupport'),textarea:$('windowCode'),getLanguage:()=>lang,onChange:()=>$('windowCode').dispatchEvent(new Event('input',{bubbles:true}))});
  $('windowShowResult').onclick=()=>$('windowPreview').scrollIntoView({block:'start'});$('windowBackToCode').onclick=()=>$('codeHeading').scrollIntoView({block:'start'});
  $('mainWork').onclick=()=>switchMode('main');$('miniWork').onclick=()=>switchMode('mini');
  $('windowReset').onclick=()=>{if(!confirm(mode==='mini'?'ミニ作品をひな形に戻しますか？ 残したい作品は先にHTMLで保存してください。':'この回の練習コードに戻しますか？ 残したい作品は先にHTMLで保存してください。'))return;code=mode==='mini'?miniStarterFor(lesson):copyCode(starter);showCode();apply();};
  $('windowDownload').onclick=async()=>{collect();save();try{download(await courseDocument(copyCode(code)),lesson.id+(project?'-'+project:'')+(mode==='mini'?'-mini':'')+'.html');}catch(e){$('windowSaveState').textContent=e.message+'。保存をやり直してください。';}};
- $('backToCourse').onclick=()=>{if(firstTrial){window.close();$('hostState').textContent='このタブを閉じ、元の教材タブへ戻ってください。';return;}if(host&&!host.closed){tell('focus-course');host.top.focus();}else{const p=new URLSearchParams({lesson:lesson.id});if(project)p.set('project',project);if(legacy)p.set('edition','1');window.open('course.html?'+p,'_blank','noopener');}};
+ $('backToCourse').onclick=()=>{if(host&&!host.closed){tell('focus-course');host.top.focus();}else{const p=new URLSearchParams({lesson:lesson.id});if(project)p.set('project',project);if(legacy)p.set('edition','1');window.open('course.html?'+p,'_blank','noopener');}};
  $('returnInline').onclick=()=>{collect();save();if(host&&!host.closed&&connected){tell('inline');}else{$('hostState').textContent='教材を閉じているため戻せません。「教材を表示」で開き直せます。';}};
  window.addEventListener('message',event=>{
   const data=event.data;
@@ -40,6 +38,6 @@ function init(){
   const firstConnection=!connected;connected=true;if(key===context.key){if(firstConnection&&!editedBeforeConnect){code=copyCode(context.code);showCode();apply(false);}else if(firstConnection){save();}return;}
   collect();save();legacy=!!context.legacy;project=context.project||'';setLesson(next,context.code);
  });
- window.addEventListener('pagehide',()=>{if(firstTrial)return;collect();save();});tell('ready');
+ window.addEventListener('pagehide',()=>{collect();save();});tell('ready');
 }
 init();
