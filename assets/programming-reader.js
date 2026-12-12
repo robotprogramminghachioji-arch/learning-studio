@@ -1,7 +1,7 @@
 import {foundationsHtml} from './programming-foundations.js?v=313ea2354cef';
 import {assembleDocument} from './programming-document.js?v=6416e6803dfc';
 import {mountWritingSupport,FIRST_PLAY_HTML,FIRST_PLAY_CSS} from './programming-writing-support.js?v=0f5ccedf6afe';
-import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=e7fcb599c4df';
+import {PROGRAMMING_COURSE,PREVIOUS_PROGRAMMING_COURSE,PROJECT_COURSES,PROJECT_CHOICES,PAGE_PHASES,programmingLesson,previousProgrammingLesson,programmingPages} from './programming-course.js?v=aa4de5914f08';
 import {courseDocument} from './programming-preview.js?v=07faeddb07e5';
 import {mountFloatingEditor} from './floating-editor.js?v=698d7ef88bc3';
 import {practiceHtml} from './programming-practice-view.js?v=8a2f0cbd80f8';
@@ -38,10 +38,12 @@ function previewGuidance(){
 }
 function editorCode(){const names={html:'HTML',css:'CSS',js:'JavaScript'};$('codeInput').value=code[lang];$('editorLabel').textContent=names[lang]+'コード';$('codeInput').setAttribute('aria-label',names[lang]+'コード');document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===lang)));}
 async function apply(previewSource,{automatic=false}={}){
- collect();saveDraft();const token=++renderId,source=valid(previewSource)?{...previewSource}:{...code};$('previewState').dataset.state='loading';$('previewState').textContent='実行画面を準備中…';previewGuidance();
+ collect();saveDraft();if(!automatic)showOwnScreen();const token=++renderId,source=valid(previewSource)?{...previewSource}:{...code};$('previewState').dataset.state='loading';$('previewState').textContent='実行画面を準備中…';previewGuidance();
  try{const html=await courseDocument(source);if(token!==renderId)return;$('ownPreview').onload=()=>{if(token===renderId){$('previewState').dataset.state='ready';$('previewState').textContent=automatic?'コードを読み込みました。今することは、本文の案内で確認します。':'コードを反映しました。本文の確認手順で、表示と操作を確かめます。';previewGuidance();}};$('ownPreview').srcdoc=html;$('editorStatus').textContent=automatic?'コードを読み込みました。':'コードを反映しました。本文の確認手順で試しましょう。';}
- catch(e){if(token===renderId){$('previewState').dataset.state='error';previewGuidance();$('previewState').textContent=e.message+'。再読み込みしてもう一度試してください。';$('editorStatus').textContent='反映できませんでした。下書きは保持しています。';}}
+ catch(e){if(token===renderId){$('previewState').dataset.state='error';showOwnScreen();previewGuidance();$('previewState').textContent=e.message+'。再読み込みしてもう一度試してください。';$('editorStatus').textContent='反映できませんでした。下書きは保持しています。';}}
 }
+function showOwnScreen(){const panel=$('ownScreenPanel');panel.open=true;panel.scrollIntoView({block:'start'});}
+function showLesson(){ $('ownScreenPanel').open=false;$('lessonArticle').querySelector('h2').focus({preventScroll:true});$('lessonArticle').scrollIntoView({block:'start'});}
 const codeBlock=text=>'<pre><code>'+esc(text)+'</code></pre>';
 function patches(edits){const names={html:'HTML',css:'CSS',js:'JavaScript'};return edits.map(e=>`<section class="code-patch"><h3>${names[e.tab]}タブ</h3><p>${esc(e.why||'同じ場所を探し、入力前と入力後を見比べます。')}</p><p class="code-label">入力前：ここを探す</p>${codeBlock(e.before)}<p class="code-label">入力するコード（例）</p>${e.after?codeBlock(e.after):'<p>この部分を削除します。外側の囲みは残してください。</p>'}</section>`).join('');}
 function captureNote(l){
@@ -51,11 +53,12 @@ function captureNote(l){
  return '画像は、この回のコードを操作した一例です。操作前や、選んだ設定によって数字・表示は変わります。';
 }
 function renderPage(){
+ const editorTools=$('editorOpenTools');editorTools.remove();$('ownScreenPanel').open=false;
  const pages=programmingPages(lesson,{legacy}),p=pages[page-1];previewGuidance();
  $('readingPosition').textContent=`レベル${lesson.level} 第${lesson.number}回 / 8 · ${page} / 5ページ`;$('pageMinutes').textContent=p.minutes;
  $('phaseNavigation').innerHTML=PAGE_PHASES.map((name,i)=>`<span ${page===i+1?'aria-current="step"':''}>${i+1} ${name}</span>`).join('');
  let html=`<aside class="now-task" aria-label="今すること"><strong>今すること｜${PAGE_PHASES[page-1]}</strong><p>${esc(p.now)}</p></aside><h2 tabindex="-1">${esc(p.title)}</h2><p>${esc(p.intro)}</p>`;
- if(page===1&&!legacy&&lesson.level===1&&lesson.number===1)html+=`<section class="first-success"><h3>まず1分！ 押して、ねこを動かそう</h3><p>「ねこにおやつを届ける」を押すと、ねこが跳ねて文章が開きます。もう一度押すと閉じます。まず完成例で体験しましょう。</p>${FIRST_PLAY_HTML}<p>これはHTMLの開閉と、用意したCSSのアニメーションです。JavaScriptで得点を増やす仕組みとは別です。自分のミニ作品でも、第1回の4ページ目にあるひな形から試せます。</p><ol class="game-milestones"><li><strong>第1回：</strong>作品名と説明を作る。ミニ作品で開閉と動きを試す。</li><li><strong>第2〜4回：</strong>画像・見た目・変数による得点表示を作る。</li><li><strong>第5回：</strong>クリックで得点を増やす処理を書く。</li><li><strong>第6回：</strong>クリア判定とやり直しを書く。</li></ol></section>`;
+ if(page===1&&!legacy&&lesson.level===1&&lesson.number===1)html+=`<section class="first-success"><h3>まず1分！ 押して、ねこを動かそう</h3><p>「ねこにおやつを届ける」を押すと、ねこが跳ねて文章が開きます。もう一度押すと閉じます。まず完成例で体験しましょう。</p>${FIRST_PLAY_HTML}<p>これはHTMLの開閉と、用意したCSSのアニメーションです。JavaScriptで得点を増やす仕組みとは別です。下の「ひな形で試す」から、今すぐ別タブで動かせます。試したら教材に戻り、次のページで構造を学びます。</p><p><a class="first-mini-link" href="editor.html?lesson=web40-l1-01&amp;work=mini&amp;from=intro" target="_blank" rel="noopener noreferrer">ひな形で試す ↗</a></p><ol class="game-milestones"><li><strong>第1回：</strong>作品名と説明を作る。ミニ作品で開閉と動きを試す。</li><li><strong>第2〜4回：</strong>画像・見た目・変数による得点表示を作る。</li><li><strong>第5回：</strong>クリックで得点を増やす処理を書く。</li><li><strong>第6回：</strong>クリア判定とやり直しを書く。</li></ol></section>`;
  if(page===2&&!legacy)html+=foundationsHtml(code,{first:lesson.level===1&&lesson.number===1});
  if(page===1)html+=`<figure class="result-picture"><strong class="example-label">完成例の画像</strong><img src="${esc(assetUrl('assets/programming-media/'+(lesson.mediaId||lesson.id)+'.webp'))}" alt="${esc(lesson.title+'：この回の変更後の完成例')}" width="900" loading="lazy"><figcaption>この回の変更後の完成例です。${esc(lesson.goal)} ${esc(captureNote(lesson))}</figcaption></figure>`;
  if(p.terms)html+=`<dl class="terms">${p.terms.map(t=>`<div class="term"><dt>${esc(t.word)}</dt><dd>${esc(t.meaning)}</dd></div>`).join('')}</dl>`;
@@ -67,7 +70,7 @@ function renderPage(){
  if(p.experiment){const e=p.experiment,b=p.debug;html+=`<section class="experiment"><h3>さらに、条件を変えて比べよう</h3><p>${esc(e.predict)}</p><p>変える行（上 → 下）</p>${codeBlock(e.from+'\n↓\n'+(e.to||'（この部分を削除）'))}<details><summary>試した結果と比べる</summary><p>${esc(e.result)}</p></details></section><section class="debug"><h3>不具合を直す練習</h3><p>保存してから、この1か所だけを一時的に変えます。試した後は元へ戻しましょう。</p>${codeBlock(b.from+'\n↓\n'+(b.to||'（この部分を削除）'))}<p><strong>起きる症状：</strong>${esc(b.symptom)}</p><details><summary>原因と直し方のヒント</summary><p>${esc(b.fix)}</p></details></section>`;}
  html+=`<section class="self-check"><h3>${page===1?'次へ進む前に':'できたことを確かめよう'}</h3><p>${esc(p.check)}</p></section>`;
  if(page===5){html+=`<section class="reflection"><label for="reflection">自分が書いたコード・試した結果・直したこと<textarea id="reflection" maxlength="6000"></textarea></label><p id="reflectionStatus" role="status"></p><button id="saveReflection" type="button">ふり返りメモを保存</button></section>`;if(lesson.source)html+=`<p><a href="${esc(lesson.source.url)}" target="_blank" rel="noopener noreferrer">${esc(lesson.source.title)}</a></p>`;}
- $('lessonArticle').innerHTML=html;
+ $('lessonArticle').innerHTML=html;editorTools.hidden=false;const toolsPlace=page===2?$('lessonArticle').querySelector('.html-foundations'):$('lessonArticle').querySelector('.page-tasks');(toolsPlace||$('lessonArticle').lastElementChild).after(editorTools);
  if(p.practice){
   const noteKey=storageKey(lesson.id)+':practice';
   try{$('practiceNotes').value=localStorage.getItem(noteKey)||'';}catch{}
@@ -135,6 +138,7 @@ function init(){
  document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{collect();lang=b.dataset.language;editorCode();});
  $('codeInput').oninput=()=>{collect();const saved=saveDraft();$('editorStatus').textContent=saved?'下書きを保存しました。画面を更新するには「ゲームに反映」を押します。':'下書きを保存できません。「HTMLを保存」でファイルへ残してください。';};$('applyCode').onclick=apply;
  mountWritingSupport({container:$('inlineWritingSupport'),textarea:$('codeInput'),getLanguage:()=>lang,onChange:()=>$('codeInput').dispatchEvent(new Event('input',{bubbles:true}))});
+ document.querySelector('.writing-actions a').onclick=e=>{e.preventDefault();showOwnScreen();};document.querySelector('.course-live>a').onclick=e=>{e.preventDefault();showLesson();};
  $('previousPage').onclick=()=>turnPage(-1);$('nextPage').onclick=()=>turnPage(1);
  $('downloadHtml').onclick=async()=>{collect();saveDraft();try{download(await courseDocument({...code}),fileId()+'.html','text/html;charset=utf-8');$('editorStatus').textContent='画像付きHTMLを保存しました。別の画面で開いて確かめましょう。';}catch{$('editorStatus').textContent='保存できませんでした。下書きは保持しています。';}};
  $('resetStarter').onclick=()=>{if(!confirm('この回の下書きを練習コードへ戻しますか？ 残したい作品は先にHTMLで保存してください。前の回の下書きは変わりません。'))return;code={...lesson.starter};editorCode();apply();};
