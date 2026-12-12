@@ -1,5 +1,5 @@
 import {miniStarterFor,mountWritingSupport} from './programming-writing-support.js?v=0f5ccedf6afe';
-import {programmingLesson,previousProgrammingLesson} from './programming-course.js?v=9548d617f2d7';
+import {programmingLesson,previousProgrammingLesson} from './programming-course.js?v=c9044489ed36';
 import {upgradeAuthoredDraft} from './programming-lesson-copy.js?v=093c07af7da9';
 import {courseDocument} from './programming-preview.js?v=07faeddb07e5';
 import {validCode,copyCode,draftKey,readCode,writeCode,EDITOR_PROTOCOL} from './programming-editor-session.js?v=6b77791ca002';
